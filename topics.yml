@@ -1,0 +1,243 @@
+# Topic queue. The pipeline takes the first entry whose status is not 'done'.
+# Add new topics anywhere (slug, en, ar). Optional 'notes' are passed to the script writer.
+topics:
+- slug: zipper
+  en: Zipper
+  ar: السحّاب
+  status: pending
+- slug: windshield-wiper
+  en: Windshield wiper
+  ar: مسّاحة السيارة
+  status: pending
+- slug: ballpoint-pen
+  en: Ballpoint pen
+  ar: القلم الجاف
+  status: pending
+- slug: door-lock
+  en: Door lock (pin tumbler)
+  ar: قفل الباب
+  status: pending
+- slug: toilet-flush
+  en: Toilet flush
+  ar: سيفون الحمّام
+  status: pending
+- slug: stapler
+  en: Stapler
+  ar: الدبّاسة
+  status: pending
+- slug: umbrella
+  en: Umbrella
+  ar: الشمسية
+  status: pending
+- slug: nail-clipper
+  en: Nail clipper
+  ar: قصّاصة الأظافر
+  status: pending
+- slug: mechanical-watch
+  en: Mechanical watch
+  ar: الساعة الميكانيكية
+  status: pending
+- slug: ac-split-unit
+  en: AC split unit
+  ar: المكيّف السبليت
+  status: pending
+- slug: car-key-fob
+  en: Car key fob
+  ar: ريموت السيارة
+  status: pending
+- slug: elevator
+  en: Elevator
+  ar: المصعد
+  status: pending
+- slug: retractable-pen
+  en: Retractable click pen
+  ar: القلم أبو ضغّاطة
+  status: pending
+- slug: can-opener
+  en: Can opener
+  ar: فتّاحة العلب
+  status: pending
+- slug: bicycle-gears
+  en: Bicycle gears
+  ar: قير السيكل
+  status: pending
+- slug: door-closer
+  en: Door closer
+  ar: ماسك الباب
+  status: pending
+- slug: tape-measure
+  en: Tape measure
+  ar: المتر
+  status: pending
+- slug: spray-bottle
+  en: Spray bottle
+  ar: البخّاخ
+  status: pending
+- slug: light-switch
+  en: Light switch
+  ar: مفتاح النور
+  status: pending
+- slug: seatbelt
+  en: Seatbelt retractor
+  ar: حزام الأمان
+  status: pending
+- slug: water-tap
+  en: Mixer tap
+  ar: حنفية الخلّاط
+  status: pending
+- slug: pressure-cooker
+  en: Pressure cooker
+  ar: قدر الضغط
+  status: pending
+- slug: thermos
+  en: Thermos flask
+  ar: الترمس
+  status: pending
+- slug: velcro
+  en: Velcro
+  ar: الفيلكرو
+  status: pending
+- slug: safety-pin
+  en: Safety pin
+  ar: الدبّوس الإنجليزي
+  status: pending
+- slug: padlock
+  en: Combination padlock
+  ar: القفل أبو أرقام
+  status: pending
+- slug: toaster
+  en: Pop-up toaster
+  ar: محمصة الخبز
+  status: pending
+- slug: electric-kettle
+  en: Electric kettle auto shut-off
+  ar: الغلاية
+  status: pending
+- slug: refrigerator
+  en: Refrigerator
+  ar: الثلاجة
+  status: pending
+- slug: microwave
+  en: Microwave oven
+  ar: المايكرويف
+  status: pending
+- slug: car-jack
+  en: Scissor car jack
+  ar: عفريتة السيارة
+  status: pending
+- slug: disc-brakes
+  en: Car disc brakes
+  ar: فرامل السيارة
+  status: pending
+- slug: manual-gearbox
+  en: Manual gearbox
+  ar: القير العادي
+  status: pending
+- slug: car-differential
+  en: Car differential
+  ar: الدفرنس
+  status: pending
+- slug: tire-valve
+  en: Tire valve
+  ar: بلف الكفر
+  status: pending
+- slug: sliding-door
+  en: Automatic sliding door
+  ar: الباب الأوتوماتيك
+  status: pending
+- slug: escalator
+  en: Escalator
+  ar: الدرج الكهربائي
+  status: pending
+- slug: revolving-door
+  en: Revolving door
+  ar: الباب الدوّار
+  status: pending
+- slug: hand-pump
+  en: Bicycle pump
+  ar: منفاخ الكفرات
+  status: pending
+- slug: mouse-trap
+  en: Mouse trap
+  ar: مصيدة الفيران
+  status: pending
+- slug: scissors
+  en: Scissors
+  ar: المقص
+  status: pending
+- slug: corkscrew
+  en: Wing corkscrew
+  ar: فتّاحة الفلّين
+  status: pending
+- slug: clothes-peg
+  en: Clothes peg
+  ar: مشبك الغسيل
+  status: pending
+- slug: folding-chair
+  en: Folding chair
+  ar: الكرسي المطوي
+  status: pending
+- slug: office-chair
+  en: Gas-lift office chair
+  ar: كرسي المكتب
+  status: pending
+- slug: ceiling-fan
+  en: Ceiling fan
+  ar: مروحة السقف
+  status: pending
+- slug: washing-machine
+  en: Washing machine
+  ar: الغسّالة
+  status: pending
+- slug: water-heater
+  en: Water heater
+  ar: السخّان
+  status: pending
+- slug: smoke-detector
+  en: Smoke detector
+  ar: كاشف الدخان
+  status: pending
+- slug: gas-lighter
+  en: Gas lighter (piezo)
+  ar: الولّاعة
+  status: pending
+- slug: mechanical-pencil
+  en: Mechanical pencil
+  ar: قلم الرصاص الضغّاط
+  status: pending
+- slug: bottle-cap
+  en: Child-proof bottle cap
+  ar: غطا علبة الدوا
+  status: pending
+- slug: ratchet-wrench
+  en: Ratchet wrench
+  ar: مفتاح السقاطة
+  status: pending
+- slug: drawer-slide
+  en: Ball-bearing drawer slide
+  ar: سكة الدرج
+  status: pending
+- slug: lever-door-handle
+  en: Door handle latch
+  ar: مقبض الباب
+  status: pending
+- slug: coffee-maker
+  en: Drip coffee maker
+  ar: مكينة القهوة
+  status: pending
+- slug: dallah
+  en: Arabic coffee dallah spout
+  ar: الدلّة
+  status: pending
+- slug: hair-clipper
+  en: Hair clipper
+  ar: مكينة الحلاقة
+  status: pending
+- slug: piano-hinge
+  en: Self-closing hinge
+  ar: مفصلة الدولاب
+  status: pending
+- slug: car-horn
+  en: Car horn
+  ar: بوري السيارة
+  status: pending
