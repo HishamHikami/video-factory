@@ -26,7 +26,7 @@ Write `episodes/{slug}/script.json` (UTF-8, valid JSON) with exactly this shape:
 ## Rules
 - 4–6 beats: **hook question → 2–4 explanation beats → payoff + CTA**. One idea per beat.
 - Hook: a question or surprising line about something the viewer does every day. ≤ 10 words.
-- Total **60–80 words** (≈ 25–35 s of speech). Short sentences. Spoken rhythm, use «…» for pauses.
+- Total **55–70 words** (≈ 25–35 s of speech; ~68 words came out at 34.9 s). Short sentences. Spoken rhythm, use «…» for pauses.
 - The very last words of the last beat are exactly: «تابعنا عشان تعرف الهندسة اللي ورا الأشياء اليومية.»
 - Facts must be **accurate** — explain the real mechanism (name the real parts in simple words:
   spring, lever, cam, gear, valve, magnet…). No exaggeration, no made-up numbers. Simplify, don't distort.

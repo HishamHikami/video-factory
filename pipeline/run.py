@@ -149,8 +149,8 @@ def cmd_check_script(args):
     if beats and not _norm(beats[-1]["text"]).endswith(_norm(CTA)):
         errs.append("the CTA must be the LAST line of the last beat")
     words = sum(len(b["text"].split()) for b in beats)
-    if not 45 <= words <= 95:
-        errs.append(f"script has {words} words; aim for ~60–80 (25–35 s)")
+    if not 45 <= words <= 80:
+        errs.append(f"script has {words} words; aim for ~55–70 (25–35 s)")
     for k in ("caption", "hashtags"):
         if not s.get(k):
             errs.append(f"missing '{k}'")

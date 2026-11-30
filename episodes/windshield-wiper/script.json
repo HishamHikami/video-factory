@@ -1,0 +1,19 @@
+{
+  "slug": "windshield-wiper",
+  "title_ar": "مسّاحة السيارة",
+  "title_en": "Windshield wiper",
+  "beats": [
+    {"role": "hook", "text": "المسّاحة تمسح الموية بثانية… بس وش اللي يحرّكها كذا؟",
+     "visual": "Real-life: rainy windscreen, both wipers already mid-sweep clearing water; camera pushes in to the wiper pivot at the bottom of the glass."},
+    {"role": "explain", "text": "تحت الكبوت فيه موتور صغير يلف بسرعة، وعليه ترس دودي يهدّي السرعة ويضاعف القوّة.",
+     "visual": "Iso: motor body + fast-spinning worm shaft meshing with a big gear that turns slowly; curved arrows show fast vs slow."},
+    {"role": "explain", "text": "الترس الكبير يلف دوران كامل، ومركّب فيه ذراع صغير… وهذا الذراع يدزّ عمود ويسحبه.",
+     "visual": "Iso: big gear with crank arm rotating a full circle; the connecting rod is pushed and pulled; ring on the crank pin."},
+    {"role": "explain", "text": "والعمود موصول بالمسّاحة، فالدوران يتحوّل لحركة رايح جاي… والمسّاحتين تتحرّك مع بعض.",
+     "visual": "Iso: whole linkage — crank, rod, two pivot levers joined by a second rod, both wiper arms swinging back and forth in sync."},
+    {"role": "payoff", "text": "ونابض داخل الذراع يضغط المطاط على الزجاج… فما يخلّي ولا نقطة. تابعنا عشان تعرف الهندسة اللي ورا الأشياء اليومية.",
+     "visual": "Iso: spring in the arm pulls, the rubber blade presses on the glass and sweeps drops away; then back to the real windscreen, clean."}
+  ],
+  "caption": "موتور واحد بس… ويحرّك المسّاحتين رايح جاي بنفس الوقت! 🚗💦",
+  "hashtags": ["#هندسة", "#مساحة_السيارة", "#سيارات", "#معلومة", "#engineering", "#howitworks", "#cars", "#windshieldwiper"]
+}

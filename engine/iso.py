@@ -340,6 +340,51 @@ def tube(ctx, iso, p0, p1, r, col, alpha=1.0, caps=True, n=28):
         ctx.set_source_rgba(*shade(col, 0.45), 0.5 * alpha); ctx.stroke()
 
 
+def worm(ctx, iso, p0, p1, r, col, phase=0.0, pitch=None, alpha=1.0):
+    """Threaded shaft (worm gear / screw / bolt) between 3D points: a tube with helical threads.
+    Animate `phase` (radians) to make it spin — threads appear to travel along the axis."""
+    tube(ctx, iso, p0, p1, r, col, alpha)
+    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+    ax, u, v = _frame(p1 - p0)
+    L = np.linalg.norm(p1 - p0)
+    pitch = pitch or r * 0.9
+    turns = L / pitch
+    view = np.array([1.0, 1.0, 1.0]) / math.sqrt(3)
+    n = int(turns * 36) + 2
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    prev = None
+    for i in range(n):
+        f = i / (n - 1)
+        a = 2 * math.pi * turns * f + phase
+        radial = u * math.cos(a) + v * math.sin(a)
+        q = iso.p(*(p0 + ax * L * f + radial * r * 1.02))
+        front = np.dot(radial, view) > 0.05
+        if prev is not None and front and prev[1]:
+            ctx.move_to(*prev[0]); ctx.line_to(*q)
+        prev = (q, front)
+    ctx.set_source_rgba(*shade(col, 0.5), alpha); ctx.set_line_width(max(2.0, r * 0.22) * iso.s); ctx.stroke()
+    ctx.set_line_cap(cairo.LINE_CAP_BUTT)
+
+
+def circle_intersect(c0, r0, c1, r1, branch=1):
+    """Intersection of two circles in a plane (one of the two solutions, picked by branch=+1/-1)."""
+    (x0, y0), (x1, y1) = c0, c1
+    dx, dy = x1 - x0, y1 - y0
+    d = math.hypot(dx, dy) or 1e-9
+    a = (r0 * r0 - r1 * r1 + d * d) / (2 * d)
+    h = math.sqrt(max(0.0, r0 * r0 - a * a))
+    mx, my = x0 + a * dx / d, y0 + a * dy / d
+    return (mx - branch * h * dy / d, my + branch * h * dx / d)
+
+
+def fourbar(crank_c, crank_r, phi, rocker_c, rocker_r, coupler, branch=1):
+    """Crank-rocker linkage solver (wipers, pumps, rocking arms). Returns (crank_pin, rocker_tip,
+    rocker_angle) for crank angle phi. Turn the crank round and round; the rocker swings."""
+    pin = (crank_c[0] + crank_r * math.cos(phi), crank_c[1] + crank_r * math.sin(phi))
+    tip = circle_intersect(rocker_c, rocker_r, pin, coupler, branch)
+    return pin, tip, math.atan2(tip[1] - rocker_c[1], tip[0] - rocker_c[0])
+
+
 def iso_ellipse(ctx, iso, cx, cy, z, r):
     """Path (no fill) of a horizontal circle in iso — for rings drawn on the ground."""
     poly(ctx, circle_pts(iso, cx, cy, z, r, 64))
