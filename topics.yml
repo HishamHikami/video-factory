@@ -4,7 +4,8 @@ topics:
 - slug: zipper
   en: Zipper
   ar: السحّاب
-  status: pending
+  status: done
+  done: '2026-11-30'
 - slug: windshield-wiper
   en: Windshield wiper
   ar: مسّاحة السيارة
