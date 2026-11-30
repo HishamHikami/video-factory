@@ -1,0 +1,19 @@
+{
+  "slug": "zipper",
+  "title_ar": "السحّاب",
+  "title_en": "Zipper",
+  "beats": [
+    {"role": "hook", "text": "كل يوم تسكّره… بس عمرك فكّرت كيف يشتغل السحّاب؟", "preview_dur": 3.4,
+     "visual": "Trousers zip up, camera zooms into the fly."},
+    {"role": "explain", "text": "فيه صفّين أسنان، وكل صف متقدّم على الثاني بنصّ خطوة.", "preview_dur": 4.8,
+     "visual": "Two iso tooth rows slide together; half-pitch double arrow."},
+    {"role": "explain", "text": "وكل سنّ فوقه بروز، وتحته تجويف… البروز يدخل في تجويف السنّ اللي جنبه، وينقفل.", "preview_dur": 6.2,
+     "visual": "Two big teeth: bump ring, ghosted pocket, top tooth drops and locks (pulse)."},
+    {"role": "explain", "text": "وراس السحّاب قناة على شكل Y، يضغط الصفّين على بعض… فكل سنّ يركب في مكانه.", "preview_dur": 6.6,
+     "visual": "Camera follows the slider closing the rows; ghosted Y channel."},
+    {"role": "payoff", "text": "قطع بسيطة… وهندسة ذكية. تابعنا عشان تعرف الهندسة اللي ورا الأشياء اليومية.", "preview_dur": 5.5,
+     "visual": "Zoom back out from the fly to the closed trousers."}
+  ],
+  "caption": "شي تستخدمه كل يوم… بس وراه هندسة ما تتخيلها 🤯",
+  "hashtags": ["#هندسة", "#السحاب", "#معلومة", "#تعلم_على_تيك_توك", "#engineering", "#howitworks", "#zipper"]
+}
