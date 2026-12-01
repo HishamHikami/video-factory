@@ -122,6 +122,34 @@ def generate(ep, force=False, only=None):
     assemble(ep, chapters)
 
 
+VOICE_RMS_DB = -24.0     # every paragraph is levelled to this speech loudness (gated RMS, dBFS)
+
+
+def speech_rms_db(x, win=0.05):
+    """Loudness of the spoken parts only: RMS over 50 ms frames louder than 1/10 of the loudest ones."""
+    n = int(win * SR)
+    if len(x) < n:
+        return None
+    fr = x[:len(x) // n * n].reshape(-1, n)
+    r = np.sqrt((fr.astype(np.float64) ** 2).mean(1))
+    top = np.percentile(r, 95)
+    if top <= 1e-6:
+        return None
+    sp = r[r > top * 0.1]
+    return 20 * np.log10(np.sqrt((sp ** 2).mean()) + 1e-12)
+
+
+def level(x, target=VOICE_RMS_DB, max_gain_db=36.0):
+    db = speech_rms_db(x)
+    if db is None:
+        return x
+    y = x * 10 ** (min(max_gain_db, target - db) / 20)
+    a, k = np.abs(y), 0.8                         # soft knee: tames the odd boosted plosive, no hard clipping
+    over = a > k
+    y[over] = np.sign(y[over]) * (k + (1 - k) * np.tanh((a[over] - k) / (1 - k)))
+    return y
+
+
 def assemble(ep, chapters):
     """Stitch chapter audio into voice.wav with controlled pauses; write timings.json."""
     pieces, timings, t = [np.zeros(int(LEAD * SR))], {}, LEAD
@@ -137,7 +165,7 @@ def assemble(ep, chapters):
         cuts.append(len(audio) / SR)
         for k, pid in enumerate(pids):
             c0, c1 = cuts[k], cuts[k + 1]
-            seg_ = audio[int(c0 * SR):int(c1 * SR)]
+            seg_ = level(audio[int(c0 * SR):int(c1 * SR)])   # TTS calls come back at very different levels
             ws = [{"w": w, "s": round(t + s - c0, 3), "e": round(t + e - c0, 3)} for (w, _, s, e) in by[pid]]
             timings[pid] = {"start": ws[0]["s"] if ws else t, "end": ws[-1]["e"] if ws else t, "words": ws}
             pieces.append(seg_); t += len(seg_) / SR
