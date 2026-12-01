@@ -485,9 +485,10 @@ def roebling_window(ctx, t, d, s):
         ctx.rectangle(x0, y0, 4, h); ctx.rectangle(x0, y0 + h, w, 4); ctx.set_source_rgb(*MUTED); ctx.fill()
         draw_text(ctx, "العمق", x0 - 20, y0 + 30, 30, MUTED, 600, "r")
         draw_text(ctx, "الوقت", x0 + w, y0 + h + 40, 30, MUTED, 600, "r")
-        k = ease(seg(tl, 0.2, dl * 0.4))
+        k = ease(seg(tl, 0.0, 0.8))
         ctx.move_to(x0 + 40, y0 + h - 40); ctx.line_to(x0 + 40 + 220 * k, y0 + h - 40 - (h - 100) * k)
-        ctx.line_to(x0 + 40 + 220 * k, y0 + h - 40); ctx.close_path(); ctx.set_source_rgba(*RED, 0.35); ctx.fill()
+        ctx.line_to(x0 + 40 + 420 * k, y0 + h - 40 - (h - 100) * k); ctx.line_to(x0 + 40 + 420 * k, y0 + h - 40)
+        ctx.close_path(); ctx.set_source_rgba(*RED, 0.6); ctx.fill()
         if tl > dl * 0.5:                          # second half: the safe, staged way fills the frame
             kk = ease(seg(tl, dl * 0.5, dl * 0.9))
             ctx.rectangle(x0 + 260, y0 + 60, (w - 300) * kk, h - 100); ctx.set_source_rgba(*GREEN, 0.28); ctx.fill()
