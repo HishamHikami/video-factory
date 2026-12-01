@@ -25,6 +25,7 @@ def main():
     ap.add_argument("--shot"); ap.add_argument("--final", action="store_true"); ap.add_argument("--fracs")
     ap.add_argument("--from", dest="t0", type=float, default=0.0); ap.add_argument("--to", dest="t1", type=float)
     ap.add_argument("--force", action="store_true"); ap.add_argument("--workers", type=int)
+    ap.add_argument("--chapters", help="voice: only these chapter indexes, e.g. 0 or 0,1")
     ap.add_argument("--synthetic", action="store_true", help="ignore voice timings")
     a = ap.parse_args()
     folder = os.path.join(ROOT, "episodes", a.slug)
@@ -56,7 +57,7 @@ def main():
         print("pacing OK" if not gaps else f"{len(gaps)} gaps longer than 3.5 s")
     elif a.cmd == "voice":
         from studio import voice
-        voice.generate(ep, a.force)
+        voice.generate(ep, a.force, [int(x) for x in a.chapters.split(",")] if a.chapters else None)
     elif a.cmd == "meta":
         render.export_meta(ep)
     print(f"[{time.time() - t:.1f}s]")

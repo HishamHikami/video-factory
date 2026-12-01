@@ -113,10 +113,11 @@ class Episode:
         self._build_shots()
 
     # ------------------------------------------------------------ timing
-    def _apply_synthetic(self):
-        t = 0.6
-        prev_ch = 0
-        for p in self.paras:
+    def _apply_synthetic(self, paras=None, start=0.6):
+        paras = self.paras if paras is None else paras
+        t = start
+        prev_ch = paras[0].chapter if paras else 0
+        for p in paras:
             if p.chapter != prev_ch:
                 t += CHAPTER_GAP; prev_ch = p.chapter
             toks = p.text.split()
@@ -131,11 +132,18 @@ class Episode:
         self.audio_end = self.paras[-1].end
 
     def _apply_voice(self, tm):
+        """Real timings where narration exists; estimated timing continues after it (partial previews)."""
+        voiced = tm["paragraphs"]
+        rest = [p for p in self.paras if p.id not in voiced]
         for p in self.paras:
-            v = tm["paragraphs"][p.id]
-            p.start, p.end = v["start"], v["end"]
-            p.words = [(w["w"], w["s"], w["e"]) for w in v["words"]]
-        self.audio_end = tm["duration"]
+            if p.id in voiced:
+                v = voiced[p.id]
+                p.start, p.end = v["start"], v["end"]
+                p.words = [(w["w"], w["s"], w["e"]) for w in v["words"]]
+        if rest:
+            self._apply_synthetic(rest, start=tm["duration"] + CHAPTER_GAP)
+        self.audio_end = max(tm["duration"], self.paras[-1].end)
+        self.partial_voice = bool(rest)
 
     def _build_shots(self):
         self.shots = []

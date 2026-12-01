@@ -30,11 +30,16 @@ def _norm(s):
     return re.sub(r"[^\w]", "", re.sub(r"[ً-ْـ]", "", s))
 
 
-def _tts(text, prev_text, next_text):
-    key = os.environ.get("ELEVENLABS_API_KEY") or "proxy-injected"
-    vid = os.environ.get("ELEVENLABS_VOICE_ID")
+def voice_for(ep, ci):
+    """Voice of chapter ci: chapter 'voice_id' > episode 'voice_id' > $ELEVENLABS_VOICE_ID."""
+    vid = ep.chapters[ci].get("voice_id") or ep.data.get("voice_id") or os.environ.get("ELEVENLABS_VOICE_ID")
     if not vid:
-        raise SystemExit("ELEVENLABS_VOICE_ID is not set")
+        raise SystemExit("no voice: set 'voice_id' in episode.json or $ELEVENLABS_VOICE_ID")
+    return vid
+
+
+def _tts(text, prev_text, next_text, vid):
+    key = os.environ.get("ELEVENLABS_API_KEY") or "proxy-injected"
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{vid}/with-timestamps?output_format=mp3_44100_128"
     body = {"text": text, "model_id": MODEL, "voice_settings": SETTINGS}
     if prev_text:
@@ -84,22 +89,30 @@ def _map_words(script_words, spoken):
     return out
 
 
-def generate(ep, force=False):
+def generate(ep, force=False, only=None):
+    """TTS every chapter (or only the chapter indexes in `only`), then stitch every chapter that has
+    audio, in order from chapter 0 up to the first missing one. Paragraphs without voice keep
+    estimated timing, so partial narration can be previewed in a draft."""
     vdir = os.path.join(ep.dir, "voice"); os.makedirs(vdir, exist_ok=True)
-    vid = os.environ.get("ELEVENLABS_VOICE_ID", "")
     chapters = []
     for ci, ch in enumerate(ep.chapters):
+        vid = voice_for(ep, ci)
         paras = ch["paragraphs"]
         text = " ".join(p["text"] for p in paras)
         prev_t = ep.chapters[ci - 1]["paragraphs"][-1]["text"] if ci else None
         next_t = ep.chapters[ci + 1]["paragraphs"][0]["text"] if ci + 1 < len(ep.chapters) else None
         h = hashlib.sha256(json.dumps([text, prev_t, next_t, vid, MODEL, SETTINGS], ensure_ascii=False).encode()).hexdigest()[:16]
         mp3, js = os.path.join(vdir, f"ch{ci:02d}.mp3"), os.path.join(vdir, f"ch{ci:02d}.json")
-        if not force and os.path.exists(js) and json.load(open(js, encoding="utf-8")).get("hash") == h and os.path.exists(mp3):
+        cached = os.path.exists(js) and os.path.exists(mp3) and json.load(open(js, encoding="utf-8")).get("hash") == h
+        if only is not None and ci not in only:
+            if not cached:
+                break                                # stitch only a contiguous voiced prefix
+            print(f"  chapter {ci}: cached")
+        elif cached and not force:
             print(f"  chapter {ci}: cached")
         else:
             print(f"  chapter {ci}: TTS {len(text)} chars")
-            res = _tts(text, prev_t, next_t)
+            res = _tts(text, prev_t, next_t, vid)
             with open(mp3, "wb") as f:
                 f.write(base64.b64decode(res["audio_base64"]))
             sw = [(w, p["id"]) for p in paras for w in p["text"].split()]
