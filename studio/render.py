@@ -255,7 +255,7 @@ def mix_longform(voice, fx, duration):
     return out * (0.95 / peak) if peak > 0.95 else out
 
 
-def _loudnorm_filter(audio, I=-14.0):
+def _loudnorm_filter(audio, I=-12.6):   # aims high: the limiter takes ~1.5 dB back -> ~-14 LUFS
     """Measured gain to the target integrated loudness, then a soft peak limiter (≈ -1.5 dBTP)."""
     import re as _re
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", audio, "-af", "ebur128", "-f", "null", "-"],
