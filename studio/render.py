@@ -255,10 +255,20 @@ def mix_longform(voice, fx, duration):
     return out * (0.95 / peak) if peak > 0.95 else out
 
 
+def _loudnorm_filter(audio, I=-14.0, TP=-1.5, LRA=11.0):
+    """Two-pass EBU R128 normalisation (accurate on speech with pauses)."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", audio, "-af",
+                        f"loudnorm=I={I}:TP={TP}:LRA={LRA}:print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    m = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
+    return (f"loudnorm=I={I}:TP={TP}:LRA={LRA}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+            f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+
+
 def mux(ep, video, audio, preset):
     final = os.path.join(ep.dir, "out", f"{ep.slug}_{preset}.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", audio, "-map", "0:v", "-map", "1:a",
-                    "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000",
+                    "-c:v", "copy", "-af", _loudnorm_filter(audio), "-ar", "48000",
                     "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final], check=True)
     return final
 
