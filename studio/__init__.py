@@ -53,7 +53,12 @@ def shot_sfx(name):
 def cut_at(t, s, words, lead=0.15):
     """Edit list by spoken words: segment 0 starts at 0, segment i at the word words[i-1] (minus `lead`).
     Returns (index, time into segment, segment length). One composition per segment = pacing."""
-    times = [0.0] + [max(0.0, s.at(w) - lead) for w in words]
+    def _t(w):                                   # "word#n" = nth occurrence (0-based) of a repeated word
+        if "#" in w:
+            needle, n = w.rsplit("#", 1)
+            return s.at(needle, nth=int(n))
+        return s.at(w)
+    times = [0.0] + [max(0.0, _t(w) - lead) for w in words]
     i = max(j for j, x in enumerate(times) if x <= t)
     end = next((x for x in times[i + 1:] if x > times[i]), s.d)
     return i, t - times[i], end - times[i]
