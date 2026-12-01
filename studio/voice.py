@@ -1,0 +1,137 @@
+"""ElevenLabs narration for long-form episodes.
+
+One TTS call per chapter (natural prosody, few calls), with the neighbouring chapters passed as
+previous_text / next_text for continuity. The character alignment is turned into word timings,
+words are mapped back to paragraphs, and the chapters are stitched into one voice.wav with
+controlled pauses between paragraphs and chapters. Results are cached per chapter by text hash,
+so re-running after editing one paragraph only pays for that chapter.
+"""
+import base64
+import difflib
+import hashlib
+import json
+import os
+import re
+import time
+
+import numpy as np
+import requests
+
+from engine import sfx as sfxmod
+from .config import PARA_GAP, CHAPTER_GAP
+
+MODEL = "eleven_multilingual_v2"
+SETTINGS = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.1, "use_speaker_boost": True}
+SR = sfxmod.SR
+LEAD = 0.6
+
+
+def _norm(s):
+    return re.sub(r"[^\w]", "", re.sub(r"[ً-ْـ]", "", s))
+
+
+def _tts(text, prev_text, next_text):
+    key = os.environ.get("ELEVENLABS_API_KEY") or "proxy-injected"
+    vid = os.environ.get("ELEVENLABS_VOICE_ID")
+    if not vid:
+        raise SystemExit("ELEVENLABS_VOICE_ID is not set")
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{vid}/with-timestamps?output_format=mp3_44100_128"
+    body = {"text": text, "model_id": MODEL, "voice_settings": SETTINGS}
+    if prev_text:
+        body["previous_text"] = prev_text
+    if next_text:
+        body["next_text"] = next_text
+    for attempt in range(4):
+        r = requests.post(url, json=body, headers={"xi-api-key": key}, timeout=300)
+        if r.status_code == 200:
+            return r.json()
+        if r.status_code in (429, 500, 502, 503) and attempt < 3:
+            time.sleep(8 * (attempt + 1)); continue
+        raise SystemExit(f"ElevenLabs HTTP {r.status_code}: {r.text[:300]}")
+
+
+def _spoken_words(al):
+    out, cur, cs, ce = [], "", None, None
+    for c, a, b in zip(al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]):
+        if c.isspace():
+            if cur:
+                out.append((cur, cs, ce)); cur = ""
+            continue
+        if not cur:
+            cs = a
+        cur += c; ce = b
+    if cur:
+        out.append((cur, cs, ce))
+    return out
+
+
+def _map_words(script_words, spoken):
+    """script_words: [(word, para_id)] -> [(word, para_id, s, e)] using the spoken timings."""
+    if len(script_words) == len(spoken):
+        return [(w, pid, s, e) for (w, pid), (_, s, e) in zip(script_words, spoken)]
+    sm = difflib.SequenceMatcher(a=[_norm(w) for w, _ in script_words], b=[_norm(w) for w, *_ in spoken], autojunk=False)
+    m = {}
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size):
+            m[blk.a + k] = blk.b + k
+    out, last = [], 0.0
+    for i, (w, pid) in enumerate(script_words):
+        if i in m:
+            _, s, e = spoken[m[i]]; last = e
+        else:
+            s, e = last, last + 0.15; last = e
+        out.append((w, pid, s, e))
+    return out
+
+
+def generate(ep, force=False):
+    vdir = os.path.join(ep.dir, "voice"); os.makedirs(vdir, exist_ok=True)
+    vid = os.environ.get("ELEVENLABS_VOICE_ID", "")
+    chapters = []
+    for ci, ch in enumerate(ep.chapters):
+        paras = ch["paragraphs"]
+        text = " ".join(p["text"] for p in paras)
+        prev_t = ep.chapters[ci - 1]["paragraphs"][-1]["text"] if ci else None
+        next_t = ep.chapters[ci + 1]["paragraphs"][0]["text"] if ci + 1 < len(ep.chapters) else None
+        h = hashlib.sha256(json.dumps([text, prev_t, next_t, vid, MODEL, SETTINGS], ensure_ascii=False).encode()).hexdigest()[:16]
+        mp3, js = os.path.join(vdir, f"ch{ci:02d}.mp3"), os.path.join(vdir, f"ch{ci:02d}.json")
+        if not force and os.path.exists(js) and json.load(open(js, encoding="utf-8")).get("hash") == h and os.path.exists(mp3):
+            print(f"  chapter {ci}: cached")
+        else:
+            print(f"  chapter {ci}: TTS {len(text)} chars")
+            res = _tts(text, prev_t, next_t)
+            with open(mp3, "wb") as f:
+                f.write(base64.b64decode(res["audio_base64"]))
+            sw = [(w, p["id"]) for p in paras for w in p["text"].split()]
+            words = _map_words(sw, _spoken_words(res.get("alignment") or res["normalized_alignment"]))
+            json.dump({"hash": h, "words": words}, open(js, "w", encoding="utf-8"), ensure_ascii=False)
+        chapters.append((mp3, json.load(open(js, encoding="utf-8"))["words"], [p["id"] for p in paras]))
+    assemble(ep, chapters)
+
+
+def assemble(ep, chapters):
+    """Stitch chapter audio into voice.wav with controlled pauses; write timings.json."""
+    pieces, timings, t = [np.zeros(int(LEAD * SR))], {}, LEAD
+    for ci, (mp3, words, pids) in enumerate(chapters):
+        audio = sfxmod.decode_audio(mp3)
+        if ci:
+            pieces.append(np.zeros(int(CHAPTER_GAP * SR))); t += CHAPTER_GAP
+        by = {pid: [w for w in words if w[1] == pid] for pid in pids}
+        # cut points: middle of the natural gap between consecutive paragraphs
+        cuts = [0.0]
+        for a, b in zip(pids, pids[1:]):
+            cuts.append((by[a][-1][3] + by[b][0][2]) / 2 if by[a] and by[b] else cuts[-1])
+        cuts.append(len(audio) / SR)
+        for k, pid in enumerate(pids):
+            c0, c1 = cuts[k], cuts[k + 1]
+            seg_ = audio[int(c0 * SR):int(c1 * SR)]
+            ws = [{"w": w, "s": round(t + s - c0, 3), "e": round(t + e - c0, 3)} for (w, _, s, e) in by[pid]]
+            timings[pid] = {"start": ws[0]["s"] if ws else t, "end": ws[-1]["e"] if ws else t, "words": ws}
+            pieces.append(seg_); t += len(seg_) / SR
+            if k + 1 < len(pids):
+                pieces.append(np.zeros(int(PARA_GAP * SR))); t += PARA_GAP
+    voice = np.concatenate(pieces)
+    sfxmod.write_wav(os.path.join(ep.dir, "voice", "voice.wav"), voice)
+    with open(os.path.join(ep.dir, "voice", "timings.json"), "w", encoding="utf-8") as f:
+        json.dump({"duration": round(len(voice) / SR, 3), "paragraphs": timings}, f, ensure_ascii=False, indent=0)
+    print(f"  voice: {len(voice) / SR / 60:.2f} min")

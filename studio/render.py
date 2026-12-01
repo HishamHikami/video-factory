@@ -1,0 +1,221 @@
+"""Long-form renderer: shots -> frames -> parallel chunk encodes -> concat -> mux.
+
+Frame = current shot layer (its own background + content); during the first XFADE seconds of a
+shot (unless it was registered with transition='cut') the previous shot is drawn underneath and
+the new one fades in on top. Chapter cards and (draft) subtitles are overlaid afterwards.
+"""
+import importlib.util
+import json
+import math
+import multiprocessing as mp
+import os
+import subprocess
+import sys
+
+import cairo
+import numpy as np
+
+import studio
+from .config import W, H, PRESETS
+from .timeline import Episode
+from .components import background, chapter_card, subtitle_line
+from .text import draw_text
+from .palette import INK, SAND_D, TERRA, is_blueish
+from engine.iso import ease, seg, shade
+from engine import sfx as sfxmod
+
+XFADE = 0.5
+CARD_IN, CARD_HOLD = 0.6, 3.2
+
+_EP = None          # set in the parent before forking workers
+
+
+# ------------------------------------------------------------------ loading
+def load(folder, timing="auto"):
+    """Load an episode and its shots.py (registry is reset first)."""
+    studio.SHOTS.clear(); studio.SFX.clear()
+    ep = Episode(folder, timing)
+    path = os.path.join(ep.dir, "shots.py")
+    if os.path.exists(path):
+        root = os.path.dirname(os.path.dirname(ep.dir))
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        spec = importlib.util.spec_from_file_location(f"shots_{ep.slug}", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    ep.shot_fns = dict(studio.SHOTS)
+    ep.sfx_fns = dict(studio.SFX)
+    return ep
+
+
+def placeholder(ctx, t, d, s):
+    """Stand-in for shots not built yet: shows the id and the shot brief (dev only)."""
+    background(ctx, "sand")
+    ctx.set_source_rgba(*INK, 0.06); ctx.rectangle(160, 160, W - 320, H - 320); ctx.fill()
+    draw_text(ctx, s.id, W / 2, 330, 64, TERRA, 800)
+    note = s.paras[-1].note or ""
+    for i in range(0, min(len(note), 360), 90):
+        draw_text(ctx, note[i:i + 90], W / 2, 450 + (i // 90) * 50, 30, shade(INK, 1.6), 500)
+
+
+# ------------------------------------------------------------------ frames
+def _shot_layer(ctx, ep, i, gt):
+    s = ep.shots[i]
+    fn = ep.shot_fns.get(s.id, placeholder)
+    ctx.save()
+    if fn is not placeholder:
+        background(ctx, getattr(fn, "bg", "sand"))
+    fn(ctx, gt - s.start, s.d, s)
+    ctx.restore()
+
+
+def render_frame(ep, gt, surf, scale=1.0, subs=False):
+    ctx = cairo.Context(surf)
+    ctx.scale(scale, scale)
+    i = ep.shot_at(gt)
+    s = ep.shots[i]
+    fn = ep.shot_fns.get(s.id, placeholder)
+    t = gt - s.start
+    xf = i > 0 and getattr(fn, "transition", "fade") != "cut" and t < XFADE
+    if xf:
+        _shot_layer(ctx, ep, i - 1, gt)
+        ctx.push_group()
+        _shot_layer(ctx, ep, i, gt)
+        ctx.pop_group_to_source(); ctx.paint_with_alpha(ease(t / XFADE))
+    else:
+        _shot_layer(ctx, ep, i, gt)
+    # chapter cards
+    for ci, (ch, cs) in enumerate(zip(ep.chapters, ep.chapter_starts)):
+        if not ch.get("card", True):
+            continue
+        tc = gt - cs - 0.4
+        if 0 <= tc <= CARD_IN * 2 + CARD_HOLD:
+            k = ease(seg(tc, 0, CARD_IN)) * (1 - ease(seg(tc, CARD_IN + CARD_HOLD, CARD_IN * 2 + CARD_HOLD)))
+            chapter_card(ctx, ch.get("num", ""), ch["title_ar"], ch.get("title_en"), k)
+    if subs:
+        c = ep.words_at(gt)
+        if c:
+            subtitle_line(ctx, c, gt)
+    surf.flush()
+    return surf
+
+
+def _size(scale):
+    return int(round(W * scale)) // 2 * 2, int(round(H * scale)) // 2 * 2
+
+
+# ------------------------------------------------------------------ stills
+def stills(ep, preset="draft", fracs=(0.15, 0.5, 0.85), only=None, subs=True):
+    from PIL import Image
+    P = PRESETS[preset]
+    sw, sh = _size(P["scale"])
+    d = os.path.join(ep.dir, "out", "stills"); os.makedirs(d, exist_ok=True)
+    paths, report = [], {}
+    for i, s in enumerate(ep.shots):
+        if only and s.id not in only and str(i) not in only:
+            continue
+        for fr in fracs:
+            gt = s.start + s.d * fr
+            surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, sw, sh)
+            render_frame(ep, gt, surf, P["scale"], subs)
+            p = os.path.join(d, f"{i:02d}_{s.id}_{int(fr * 100):02d}.png")
+            surf.write_to_png(p); paths.append(p)
+            a = np.ndarray((sh, sw, 4), np.uint8, surf.get_data())
+            b, g, r = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+            report[os.path.basename(p)] = {"t": round(gt, 2), "blue_px": int(((b > r + 12) & (b > g + 12)).sum())}
+    if paths:
+        cols = 3
+        tw, th = 480, 270
+        rows = math.ceil(len(paths) / cols)
+        sheet = Image.new("RGB", (cols * (tw + 6), rows * (th + 6)), (50, 42, 38))
+        for k, p in enumerate(paths):
+            sheet.paste(Image.open(p).convert("RGB").resize((tw, th)), ((k % cols) * (tw + 6), (k // cols) * (th + 6)))
+        sheet.save(os.path.join(d, "contact.png"))
+    with open(os.path.join(d, "metrics.json"), "w") as f:
+        json.dump(report, f, indent=1)
+    return paths, report
+
+
+# ------------------------------------------------------------------ video
+def _encode_chunk(args):
+    f0, f1, preset, subs, path = args
+    ep = _EP
+    P = PRESETS[preset]
+    sw, sh = _size(P["scale"])
+    fps = P["fps"]
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra",
+                          "-s", f"{sw}x{sh}", "-r", str(fps), "-i", "-",
+                          "-c:v", "libx264", "-preset", P["preset"], "-crf", str(P["crf"]),
+                          "-pix_fmt", "yuv420p", "-g", str(fps * 2), "-r", str(fps), path],
+                         stdin=subprocess.PIPE)
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, sw, sh)
+    for f in range(f0, f1):
+        render_frame(ep, f / fps, surf, P["scale"], subs)
+        p.stdin.write(bytes(surf.get_data()))
+    p.stdin.close()
+    if p.wait() != 0:
+        raise RuntimeError(f"ffmpeg failed for frames {f0}-{f1}")
+    return f0
+
+
+def render_video(ep, preset="draft", subs=None, workers=None, chunk_s=10.0, t0=0.0, t1=None):
+    """Render [t0, t1) of the episode. Returns the silent video path."""
+    global _EP
+    _EP = ep
+    P = PRESETS[preset]
+    subs = (preset == "draft") if subs is None else subs
+    fps = P["fps"]
+    out = os.path.join(ep.dir, "out", preset); os.makedirs(out, exist_ok=True)
+    F0, F1 = int(t0 * fps), int(round((t1 if t1 is not None else ep.total) * fps))
+    step = int(chunk_s * fps)
+    jobs = [(f, min(f + step, F1), preset, subs, os.path.join(out, f"chunk_{f:07d}.mp4")) for f in range(F0, F1, step)]
+    workers = workers or os.cpu_count() or 2
+    with mp.get_context("fork").Pool(workers) as pool:
+        for k, _ in enumerate(pool.imap_unordered(_encode_chunk, jobs), 1):
+            print(f"  chunk {k}/{len(jobs)}", flush=True)
+    lst = os.path.join(out, "concat.txt")
+    with open(lst, "w") as f:
+        for j in jobs:
+            f.write(f"file '{os.path.basename(j[4])}'\n")
+    video = os.path.join(out, "video.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", video], check=True)
+    for j in jobs:
+        os.remove(j[4])
+    return video
+
+
+# ------------------------------------------------------------------ audio
+def build_audio(ep, t0=0.0, t1=None):
+    t1 = ep.total if t1 is None else t1
+    tr = sfxmod.Track(ep.total)
+    for i, s in enumerate(ep.shots):
+        fn = ep.sfx_fns.get(s.id)
+        if fn:
+            fn(tr, s)
+    for cs in ep.chapter_starts[1:]:
+        tr.whoosh(cs + 0.1, 0.7, 0.06)
+    fx = tr.finish(fade=1.5)
+    vpath = os.path.join(ep.dir, "voice", "voice.wav")
+    voice = sfxmod.decode_audio(vpath) if os.path.exists(vpath) else np.zeros(1)
+    m = sfxmod.mix(voice, fx, ep.total, sfx_gain=0.45)
+    a, b = int(t0 * sfxmod.SR), int(t1 * sfxmod.SR)
+    out = os.path.join(ep.dir, "out", "mix.wav")
+    sfxmod.write_wav(out, m[a:b])
+    return out
+
+
+def mux(ep, video, audio, preset):
+    final = os.path.join(ep.dir, "out", f"{ep.slug}_{preset}.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", audio, "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000",
+                    "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final], check=True)
+    return final
+
+
+def export_meta(ep):
+    """SRT captions + YouTube chapter list next to the renders."""
+    out = os.path.join(ep.dir, "out"); os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, f"{ep.slug}.ar.srt"), "w", encoding="utf-8") as f:
+        f.write(ep.srt())
+    with open(os.path.join(out, "chapters.txt"), "w", encoding="utf-8") as f:
+        f.write(ep.youtube_chapters() + "\n")

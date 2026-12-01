@@ -1,0 +1,60 @@
+"""python -m studio <command> <slug> [options]
+
+  timeline <slug>                      shot table + total length
+  stills   <slug> [--shot id,..] [--final] [--fracs 0.15,0.5,0.85]
+  draft    <slug> [--from S --to S]    540p/15fps review render with burned subtitles
+  final    <slug> [--from S --to S]    1080p/30fps master + SRT + chapter list
+  voice    <slug> [--force]            ElevenLabs narration (per chapter, cached)
+  meta     <slug>                      SRT + YouTube chapters only
+"""
+import argparse
+import os
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from studio import render  # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=["timeline", "stills", "draft", "final", "voice", "meta"])
+    ap.add_argument("slug")
+    ap.add_argument("--shot"); ap.add_argument("--final", action="store_true"); ap.add_argument("--fracs")
+    ap.add_argument("--from", dest="t0", type=float, default=0.0); ap.add_argument("--to", dest="t1", type=float)
+    ap.add_argument("--force", action="store_true"); ap.add_argument("--workers", type=int)
+    ap.add_argument("--synthetic", action="store_true", help="ignore voice timings")
+    a = ap.parse_args()
+    folder = os.path.join(ROOT, "episodes", a.slug)
+    ep = render.load(folder, "synthetic" if a.synthetic else "auto")
+    t = time.time()
+    if a.cmd == "timeline":
+        print(ep.summary())
+        missing = sorted({s.id for s in ep.shots} - set(ep.shot_fns))
+        print(f"\n{len(ep.shots) - sum(s.id in missing for s in ep.shots)}/{len(ep.shots)} shots built; "
+              f"missing: {', '.join(missing) if missing else 'none'}")
+    elif a.cmd == "stills":
+        fr = tuple(float(x) for x in a.fracs.split(",")) if a.fracs else (0.15, 0.5, 0.85)
+        paths, rep = render.stills(ep, "final" if a.final else "draft", fr, a.shot.split(",") if a.shot else None)
+        bad = {k: v for k, v in rep.items() if v["blue_px"] > 500}
+        print(f"{len(paths)} stills -> {os.path.join(ep.dir, 'out', 'stills')} (contact.png)")
+        if bad:
+            print("BLUE pixels in:", ", ".join(bad))
+    elif a.cmd in ("draft", "final"):
+        v = render.render_video(ep, a.cmd, workers=a.workers, t0=a.t0, t1=a.t1)
+        au = render.build_audio(ep, a.t0, a.t1)
+        out = render.mux(ep, v, au, a.cmd)
+        render.export_meta(ep)
+        print(f"-> {out}")
+    elif a.cmd == "voice":
+        from studio import voice
+        voice.generate(ep, a.force)
+    elif a.cmd == "meta":
+        render.export_meta(ep)
+    print(f"[{time.time() - t:.1f}s]")
+
+
+if __name__ == "__main__":
+    main()

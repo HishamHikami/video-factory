@@ -175,6 +175,34 @@ class Track:
         sig = _lp(n, 12) * (x / (b - a)) ** 2 + _lp(n, 4) * (x / (b - a)) ** 3 * 0.5
         self.add(amp * sig, a)
 
+
+    def sea(self, a, b, amp=0.06):
+        """Gentle sea ambience: slow swells of low-passed noise (no tone)."""
+        L = int((b - a) * SR); x = np.arange(L) / SR
+        n = _lp(self.noise(L), 30)
+        swell = 0.55 + 0.45 * np.sin(2 * np.pi * x / 5.5) * np.sin(2 * np.pi * x / 13.0 + 1.0)
+        env = np.clip(x / 1.5, 0, 1) * np.clip(((b - a) - x) / 1.5, 0, 1)
+        self.add(amp * env * swell * n / (np.abs(n).max() or 1), a)
+
+    def underwater(self, a, b, amp=0.05):
+        """Muffled underwater room tone."""
+        L = int((b - a) * SR); x = np.arange(L) / SR
+        n = _lp(_lp(self.noise(L), 60), 60)
+        env = np.clip(x / 1.0, 0, 1) * np.clip(((b - a) - x) / 1.0, 0, 1)
+        self.add(amp * env * n / (np.abs(n).max() or 1), a)
+
+    def rumble(self, a, b, amp=0.25):
+        """Earthquake / heavy machinery rumble."""
+        L = int((b - a) * SR); x = np.arange(L) / SR
+        n = _lp(self.noise(L), 120)
+        env = np.sin(np.pi * x / (b - a)) ** 0.7
+        self.add(amp * env * n / (np.abs(n).max() or 1), a)
+
+    def car_pass(self, at, dur=1.6, amp=0.05):
+        L = int(dur * SR); x = np.arange(L) / SR
+        n = _lp(self.noise(L), 18)
+        self.add(amp * np.exp(-((x - dur / 2) / (dur / 5)) ** 2) * n / (np.abs(n).max() or 1), at)
+
     # ------------------------------------------------------------- output
     def finish(self, fade=1.0, peak=0.85):
         out = self.out * np.clip((self.T - self.t) / fade, 0, 1)
@@ -199,6 +227,19 @@ def decode_audio(path, sr=SR):
     return np.frombuffer(raw, np.float32).astype(np.float64)
 
 
+def _movavg_trailing(x, k):
+    """y[i] = mean(x[i-k+1 .. i]) with zeros before the start (== convolve(x, ones(k)/k, 'full')[:n])."""
+    c = np.cumsum(np.concatenate([np.zeros(k), x]))
+    return (c[k:] - c[:-k]) / k
+
+
+def _movavg_same(x, k):
+    """== np.convolve(x, ones(k)/k, 'same') in O(n)."""
+    full = _movavg_trailing(np.concatenate([x, np.zeros(k)]), k)       # len n + k
+    off = (k - 1) // 2
+    return full[off:off + len(x)]
+
+
 def mix(voice, sfx, duration, sfx_gain=0.5, duck=0.45):
     """Voice stays dominant: SFX are scaled to sfx_gain and further ducked by `duck` while the voice
     is speaking (envelope follower, ~60 ms attack / 250 ms release)."""
@@ -206,13 +247,10 @@ def mix(voice, sfx, duration, sfx_gain=0.5, duck=0.45):
     v = np.zeros(n); v[:min(n, len(voice))] = voice[:n]
     s = np.zeros(n); s[:min(n, len(sfx))] = sfx[:n]
     # voice envelope
-    env = np.abs(v)
-    k = int(0.03 * SR)
-    env = np.convolve(env, np.ones(k) / k, "same")
+    env = _movavg_same(np.abs(v), int(0.03 * SR))
     env = env / (env.max() or 1)
     gate = np.clip(env / 0.08, 0, 1)
-    rel = int(0.25 * SR)
-    gate = np.convolve(gate, np.ones(rel) / rel, "full")[:n]   # smooth release tail
+    gate = _movavg_trailing(gate, int(0.25 * SR))          # smooth release tail
     gate = np.clip(gate * 1.5, 0, 1)
     out = v + s * sfx_gain * (1 - duck * gate)
     m = np.abs(out).max()

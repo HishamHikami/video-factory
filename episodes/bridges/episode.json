@@ -1,0 +1,595 @@
+{
+ "slug": "bridges",
+ "title_ar": "كيف تبني جسر في وسط البحر؟",
+ "script": "docs/episodes/01-bridges/script.md",
+ "chapters": [
+  {
+   "num": "",
+   "title_ar": "المقدمة",
+   "title_en": "Cold open",
+   "card": false,
+   "paragraphs": [
+    {
+     "id": "c0p01",
+     "text": "لو رحت البحرين بالسيارة، أكيد مرّيت على جسر الملك فهد… خمسة وعشرين كيلو، والبحر يمينك ويسارك.",
+     "shot": "causeway_drive"
+    },
+    {
+     "id": "c0p02",
+     "text": "بس عمرك سألت نفسك: هالجسر واقف على إيش؟",
+     "shot": "causeway_drive",
+     "note": "Flat illustration: a car driving the causeway at golden hour, sea on both sides. Camera tilts down and dives under the surface; the piers disappear into murky water."
+    },
+    {
+     "id": "c0p03",
+     "text": "تحت الموية، فيه أعمدة خرسانية مغروسة في قاع البحر… بعضها يوصل وزنه ثلاثمية طن.",
+     "shot": "pier_cutaway"
+    },
+    {
+     "id": "c0p04",
+     "text": "طيب كيف تحط عمود في مكان ما تشوف قاعه؟ ولا تقدر تصبّ فيه خرسانة؟ والموية تتحرّك، والملح ياكل الحديد، والسفن رايحة جاية؟",
+     "shot": "pier_cutaway",
+     "note": "Iso cutaway: one pier from deck down to the seabed, with \"?\" pulses at the seabed (a ring, not text)."
+    },
+    {
+     "id": "c0p05",
+     "text": "في هالحلقة بننزل تحت الجسور البحرية… من عمّال انشلّوا وهم يحفرون تحت النهر، لزلزال طوّل جسر متر كامل… لسفينة وحدة طيّحت جسر كامل.",
+     "shot": "teasers",
+     "note": "Three fast teaser shots (~1.5 s each): a caisson chamber, two towers drifting apart, a ship's silhouette approaching a pier. Each cuts away before the outcome."
+    },
+    {
+     "id": "c0p06",
+     "text": "وبنرجع في الأخير لجسرنا… ونعرف وش اللي مخلّيه واقف من قرابة أربعين سنة.",
+     "shot": "teasers"
+    }
+   ]
+  },
+  {
+   "num": "الفصل ١",
+   "title_ar": "المشكلة الحقيقية تحت الموية",
+   "title_en": "The real problem is under the water",
+   "card": true,
+   "paragraphs": [
+    {
+     "id": "c1p01",
+     "text": "خلّنا نبدأ من السؤال الأساسي: ليش ما نحط العمود على قاع البحر وخلاص؟",
+     "shot": "seabed_layers"
+    },
+    {
+     "id": "c1p02",
+     "text": "لأن قاع البحر مو أرض صلبة زي ما تتخيّل. أول طبقة غالباً طين ورمل ناعم… لو حطّيت عليها عمود ثقيل، بيغوص فيها مثل ما تغوص رجلك في رمل الشاطئ وهو مبلول.",
+     "shot": "seabed_layers",
+     "note": "Seabed cross-section: water → soft mud/sand → denser layers → rock. A heavy block placed on the mud slowly sinks and tilts."
+    },
+    {
+     "id": "c1p03",
+     "text": "والشي الصلب اللي يقدر يشيل الوزن… يكون تحت، أحياناً على عمق عشرات الأمتار.",
+     "shot": "load_path"
+    },
+    {
+     "id": "c1p04",
+     "text": "فالمهندس عنده مهمة وحدة: يوصّل حمل الجسر — الخرسانة، والسيارات، والشاحنات — من فوق الموية… لين الطبقة الصلبة اللي تحت.",
+     "shot": "load_path"
+    },
+    {
+     "id": "c1p05",
+     "text": "وهذا اللي نسمّيه «الأساسات».",
+     "shot": "load_path",
+     "note": "Load arrows travel from deck, down the pier, through the mud, into the rock.",
+     "labels": [
+      "الأساسات · Foundations"
+     ]
+    },
+    {
+     "id": "c1p06",
+     "text": "فيه أكثر من طريقة. أبسطها لما تكون الموية مو عميقة: تسوّي سد مؤقت حوالين مكان العمود — ألواح حديد تندق في القاع وتسكّر دايرة — وبعدين تشفط الموية من داخل. فجأة صار عندك مكان ناشف في وسط البحر، تشتغل فيه كأنك على اليابسة.",
+     "shot": "cofferdam",
+     "note": "Sheet piles driven in a ring; pump; water level inside drops; a dry work floor appears.",
+     "labels": [
+      "السد المؤقت · Cofferdam"
+     ]
+    },
+    {
+     "id": "c1p07",
+     "text": "بس كل ما زاد العمق، صار ضغط الموية على هالجدران أكبر، وصارت الطريقة أصعب وأغلى.",
+     "shot": "piles_driven_drilled"
+    },
+    {
+     "id": "c1p08",
+     "text": "الطريقة الثانية: الخوازيق. أعمدة طويلة تنزل من فوق، تخترق الطين لين توصل للطبقة الصلبة، أو تتمسّك بالأرض بالاحتكاك على طولها.",
+     "shot": "piles_driven_drilled",
+     "labels": [
+      "الخوازيق · Piles"
+     ]
+    },
+    {
+     "id": "c1p09",
+     "text": "فيه خوازيق تندق دق بمطرقة ضخمة… وفيه خوازيق تنحفر لها حفرة أول، وبعدين تنزل فيها.",
+     "shot": "piles_driven_drilled",
+     "note": "Split screen: driven pile (hammer strokes, ground compacts) vs drilled hole + lowered pile."
+    },
+    {
+     "id": "c1p10",
+     "text": "طيب جسر الملك فهد… وش سوّوا فيه؟",
+     "shot": "cylinder_scale"
+    },
+    {
+     "id": "c1p11",
+     "text": "أغلب أعمدة الجسر واقفة على أسطوانات خرسانية جاهزة، مصبوبة على اليابسة. قطرها ثلاثة أمتار ونص، وطول الواحدة يوصل لثمانية وثلاثين متر، ووزنها يوصل لثلاثمية وثلطعش طن… تقريباً وزن مئتين سيارة.",
+     "shot": "cylinder_scale",
+     "note": "A 3.5 m cylinder next to a person for scale; then a row of ~200 small cars stacking into the same \"weight\" (scale comparison).",
+     "labels": [
+      "٣٫٥ م · ٣٨ م · ٣١٣ طن"
+     ]
+    },
+    {
+     "id": "c1p12",
+     "text": "المهندسين حفروا في قاع البحر، ونزّلوا هالأسطوانات في الحفر… وكل عمود في الجسر واقف على اثنين منها، والمسافة بين عمود والثاني حوالي خمسين متر.",
+     "shot": "barge_lowering",
+     "note": "A crane barge lowers a cylinder into a pre-drilled hole; zoom out to a pier on two cylinders; pan along a row of piers 50 m apart."
+    },
+    {
+     "id": "c1p13",
+     "text": "والحلو في القصة: إن طول الخوازيق ما كان ثابت. تربة القاع تختلف من مكان لمكان، فطولها تغيّر من عمود لعمود، على حسب الأرض اللي تحته.",
+     "shot": "piers_profile"
+    },
+    {
+     "id": "c1p14",
+     "text": "يعني الجسر اللي تشوفه فوق الموية مستقيم ومرتّب… تحته، كل عمود له قصة مختلفة مع الأرض.",
+     "shot": "piers_profile",
+     "note": "Long cutaway of several piers: identical above the water, different pile depths below following an uneven rock line."
+    }
+   ]
+  },
+  {
+   "num": "الفصل ٢",
+   "title_ar": "الطريقة القديمة اللي شلّت الرجال",
+   "title_en": "The old way that paralysed men",
+   "card": true,
+   "paragraphs": [
+    {
+     "id": "c2p01",
+     "text": "بس قبل ما يكون عندنا رافعات بحرية ومعدات حفر ضخمة… كيف كانوا يسوّونها؟",
+     "shot": "ny_map"
+    },
+    {
+     "id": "c2p02",
+     "text": "نرجع لسنة ألف وثمانمية وسبعين، في نيويورك. كانوا يبنون جسر بروكلين، ويحتاجون أساسات لبرجين ضخمين في وسط النهر.",
+     "shot": "ny_map",
+     "note": "Map pin on New York, then a sepia-toned flat illustration of the river and the two tower sites (or a public-domain archival photo, subject to licence check)."
+    },
+    {
+     "id": "c2p03",
+     "text": "الحل كان فكرة عبقرية… ومرعبة.",
+     "shot": "glass_demo"
+    },
+    {
+     "id": "c2p04",
+     "text": "تخيّل صندوق خشبي عملاق، مقلوب على وجهه. مثل لما تقلب كاسة وتدفّها في موية الحوض… تلاحظ إن الموية ما تعبّي الكاسة؟ لأن الهوا محبوس داخلها.",
+     "shot": "glass_demo",
+     "note": "Simple demo: an inverted glass pushed into water, trapped air pocket visible."
+    },
+    {
+     "id": "c2p05",
+     "text": "نفس الفكرة: نزّلوا الصندوق لقاع النهر، وضخّوا داخله هوا مضغوط عشان يطرد الموية. وتحت، في غرفة مظلمة ورطبة، ينزل العمّال من فتحة فيها غرفة ضغط، ويحفرون الطين بأيديهم. وكل ما حفروا، نزل الصندوق أكثر… وفوقه يبنون البرج بالحجر، ووزنه يدفّه لتحت.",
+     "shot": "caisson_cutaway",
+     "note": "Cutaway: the caisson on the riverbed, air pumped in, the water line pushed out, tiny workers digging, the airlock shaft, the masonry tower growing on top as the caisson sinks.",
+     "labels": [
+      "القيسون الهوائي · Pneumatic Caisson"
+     ]
+    },
+    {
+     "id": "c2p06",
+     "text": "المشكلة؟ كل ما نزلت تحت الموية عشرة أمتار، زاد الضغط عليك بمقدار ضغط الجو كامل. والصندوق في جهة مانهاتن وصل لعمق حوالي أربعة وعشرين متر… يعني العمّال كانوا يشتغلون في هوا ضغطه أكثر من ثلاث أضعاف الضغط العادي.",
+     "shot": "depth_pressure",
+     "note": "A depth gauge on the side: every 10 m, one more \"atmosphere\" block stacks on the worker."
+    },
+    {
+     "id": "c2p07",
+     "text": "وتحت الضغط، جسمك يمتص غازات من الهوا… بالذات النيتروجين. وإذا طلعت بسرعة، هالغاز يتحوّل فقاعات في دمّك ومفاصلك… مثل لما تفتح علبة مشروب غازي فجأة.",
+     "shot": "bubbles_bends",
+     "note": "A soda can opening with bubbles rushing; then the same bubbles inside a stylised blood vessel / knee joint (simple, non-graphic)."
+    },
+    {
+     "id": "c2p08",
+     "text": "العمّال صاروا يطلعون من الشغل وهم يتلوّون من ألم المفاصل… بعضهم انشل، وبعضهم مات. سمّوه «مرض القيسون»… واليوم نعرفه باسم «مرض تخفيف الضغط».",
+     "shot": "roebling_window",
+     "labels": [
+      "مرض تخفيف الضغط · Decompression sickness (\"the bends\")"
+     ]
+    },
+    {
+     "id": "c2p09",
+     "text": "أكثر من مية عامل أصابهم. وحتى كبير المهندسين، واشنطن رولينغ، أصابه وعاش بقية عمره شبه مشلول… وصار يتابع بناء الجسر من شبّاك بيته، وزوجته إميلي تنقل تعليماته للموقع.",
+     "shot": "roebling_window",
+     "note": "Silhouette at a window, looking out at the bridge rising; a second figure carrying notes to the site."
+    },
+    {
+     "id": "c2p10",
+     "text": "والدرس اللي تعلّمه العالم من هالمأساة… إن الطلوع من الضغط لازم يكون بالتدريج. ونفس هالعلم اليوم يحمي الغوّاصين في كل مكان.",
+     "shot": "roebling_window"
+    }
+   ]
+  },
+  {
+   "num": "الفصل ٣",
+   "title_ar": "ابنِه على اليابسة… وغطّسه في البحر",
+   "title_en": "Build it on land, sink it at sea",
+   "card": true,
+   "paragraphs": [
+    {
+     "id": "c3p01",
+     "text": "اليوم المهندسين قلبوا الفكرة بالكامل. بدل ما ينزل العمّال تحت الموية… ليش ما تبني القطعة كاملة على اليابسة، وتوديها للبحر جاهزة؟",
+     "shot": "denmark_drydock"
+    },
+    {
+     "id": "c3p02",
+     "text": "خذ جسر «الحزام العظيم» في الدنمارك، اللي افتُتح سنة ألف وتسعمية وثمانية وتسعين. الأساسات حقّت أبراجه ما انصبّت في البحر… انبنت داخل حوض جاف، مثل مسبح ضخم فاضي على الشاطئ.",
+     "shot": "denmark_drydock",
+     "note": "Map of Denmark → dry dock beside the sea, the caisson being built inside.",
+     "labels": [
+      "جسر الحزام العظيم · Great Belt East Bridge — 1998"
+     ]
+    },
+    {
+     "id": "c3p03",
+     "text": "لما خلصوا، فتحوا البوابة، دخلت الموية… والأساس الخرساني العملاق طفا!",
+     "shot": "caisson_float"
+    },
+    {
+     "id": "c3p04",
+     "text": "ليش يطفو؟ لأنه مو مصمت. من داخل مقسّم لغرف فاضية فيها هوا… نفس الفكرة اللي تخلّي السفينة الحديد تطفو.",
+     "shot": "caisson_float",
+     "note": "Dock gate opens, water floods in, the caisson rises; cutaway shows the hollow cells."
+    },
+    {
+     "id": "c3p05",
+     "text": "سحبوه بقوارب القطر لمكانه في البحر. وهناك، يدخّلون موية في الغرف بشكل محسوب… فيثقل، وينزل شوي شوي، لين يقعد على فرشة من الحجارة مجهّزة له في القاع.",
+     "shot": "caisson_sink",
+     "note": "Tugs tow it out; cells flood one by one; it descends onto a levelled stone bed."
+    },
+    {
+     "id": "c3p06",
+     "text": "والدقة المطلوبة؟ عشرين سنتي بس. قطعة بحجم عمارة، تنزل في البحر، وما يتعدّى خطؤها عشرين سنتيمتر.",
+     "shot": "tolerance_target",
+     "note": "Close-up: a target mark on the stone bed, the caisson edge landing inside a 20 cm ring.",
+     "labels": [
+      "± ٢٠ سم"
+     ]
+    },
+    {
+     "id": "c3p07",
+     "text": "وفي جسر «أوريسند» بين الدنمارك والسويد، كل شي تقريباً انبنى على اليابسة، ما عدا الأبراج. والقطع انحطّت في مكانها برافعة عائمة اسمها «سفانن»… يعني «البجعة»… تشيل حوالي تسعة آلاف طن مرة وحدة.",
+     "shot": "svanen_crane",
+     "note": "The floating crane carrying a pier section across the strait.",
+     "labels": [
+      "جسر أوريسند · Øresund Bridge — 2000"
+     ]
+    },
+    {
+     "id": "c3p08",
+     "text": "بس الرقم الأكبر عندنا في تركيا: جسر «جناق قلعة»، اللي افتُتح سنة ألفين واثنين وعشرين. أساس البرج الواحد طوله أربعة وسبعين متر، وعرضه أكثر من ثلاثة وثمانين… مساحته قريبة من ملعب كورة. ووزنه وهو طافي يوصل لأربعة وخمسين ألف وثمانمية طن… يعني وزن أكثر من ستة وثلاثين ألف سيارة.",
+     "shot": "canakkale_scale",
+     "note": "The caisson footprint overlaid on a football pitch; then a stack of cars \"filling\" its weight.",
+     "labels": [
+      "جسر جناق قلعة ١٩١٥ · 1915 Çanakkale Bridge — 2022"
+     ]
+    },
+    {
+     "id": "c3p09",
+     "text": "وقبل ما ينزّلونه، قوّوا قاع البحر نفسه: دقّوا فيه مئات الأنابيب الحديد، قطر الواحد مترين ونص، عشان الأرض تتحمّل. وتغطيس الأساس الواحد أخذ حوالي ستة وثلاثين ساعة متواصلة.",
+     "shot": "seabed_pipes",
+     "note": "Seabed bristling with steel pipes in a grid; then a time-lapse of the caisson sinking with a 36 h clock-hand sweep (no numbers on screen beyond the label)."
+    },
+    {
+     "id": "c3p10",
+     "text": "وفي اليابان، جسر «أكاشي كايكيو»… أبراجه واقفة على صخر على عمق حوالي ستين متر تحت سطح الموية، في مضيق من أزحم الممرات البحرية… والسفن ما وقفت تمر طول فترة البناء.",
+     "shot": "seabed_pipes",
+     "labels": [
+      "جسر أكاشي كايكيو · Akashi Kaikyō Bridge — 1998"
+     ]
+    },
+    {
+     "id": "c3p11",
+     "text": "فالقاعدة الحديثة صارت: اشتغل على اليابسة قد ما تقدر… والبحر خلّه للتركيب بس.",
+     "shot": "seabed_pipes"
+    }
+   ]
+  },
+  {
+   "num": "الفصل ٤",
+   "title_ar": "كيف تعدّي الفراغ؟",
+   "title_en": "Crossing the gap",
+   "card": true,
+   "paragraphs": [
+    {
+     "id": "c4p01",
+     "text": "طيب، صار عندنا أعمدة واقفة في البحر. الحين: كيف نوصل بينها؟",
+     "shot": "gap_widen"
+    },
+    {
+     "id": "c4p02",
+     "text": "هنا يجي سؤال واحد يحدد شكل الجسر كله: كم المسافة بين العمودين؟",
+     "shot": "gap_widen",
+     "note": "Two piers; the gap between them widens progressively as the narration goes on."
+    },
+    {
+     "id": "c4p03",
+     "text": "لو المسافة قصيرة، تكفيك «كمرة»: جسر مستقيم يرتكز على العمودين، مثل لوح خشب على طوبتين. وأغلب جسر الملك فهد كذا… كمرات خرسانية مجوّفة من داخل، عشان تخف وتبقى قوية.",
+     "shot": "box_girder",
+     "note": "Cross-section of a hollow box girder; the plank-on-two-bricks analogy morphs into it.",
+     "labels": [
+      "كمرة صندوقية · Box Girder"
+     ]
+    },
+    {
+     "id": "c4p04",
+     "text": "بس السفن لازم تمر. عشان كذا، في جسر الملك فهد فيه جزء مرتفع، المسافة فيه بين العمودين مية وخمسين متر، ومرفوع حوالي ثمانية وعشرين متر فوق الموية، عشان السفن تعدّي تحته.",
+     "shot": "nav_span",
+     "note": "The navigation span with a ship passing underneath; clearance shown with a vertical double arrow.",
+     "labels": [
+      "١٥٠ م · ~٢٨ م"
+     ]
+    },
+    {
+     "id": "c4p05",
+     "text": "وهذا الجزء انبنى بطريقة اسمها «الكابولي المتوازن». تبدأ من فوق العمود، وتركّب قطعة يمين… وقطعة يسار. قطعة يمين… وقطعة يسار. مثل الميزان. كل مرة توازن الحمل على الجهتين، لين يطول الذراعين من العمودين ويتقابلون في النص.",
+     "shot": "balanced_cantilever",
+     "note": "Segments added alternately left/right from two piers; a balance-scale icon tilts and levels; the two arms meet mid-span.",
+     "labels": [
+      "الكابولي المتوازن · Balanced Cantilever"
+     ]
+    },
+    {
+     "id": "c4p06",
+     "text": "والحلو: ما تحتاج أي دعامة من تحت. البحر يبقى مفتوح طول البناء.",
+     "shot": "cable_stayed"
+    },
+    {
+     "id": "c4p07",
+     "text": "بس لو تبي تعدّي مسافة أطول؟ كيلو مثلاً؟ هنا الخرسانة لحالها ما تكفي… تحتاج كيابل.",
+     "shot": "cable_stayed"
+    },
+    {
+     "id": "c4p08",
+     "text": "النوع الأول: الجسر «المعلّق بالكيابل المائلة». برج عالي، تطلع منه كيابل مستقيمة مائلة، تمسك سطح الجسر وتعلّقه في البرج مباشرة. واليوم فيه جسور من هالنوع، المسافة بين برجيها أكثر من كيلو.",
+     "shot": "cable_stayed",
+     "note": "Fan of stays from a tower to the deck; force arrows: deck pulled up, tower pushed down.",
+     "labels": [
+      "جسر الكيابل المائلة · Cable-Stayed Bridge"
+     ]
+    },
+    {
+     "id": "c4p09",
+     "text": "والنوع الثاني، ملك المسافات الطويلة: «الجسر المعلّق».",
+     "shot": "suspension_cable"
+    },
+    {
+     "id": "c4p10",
+     "text": "هنا فيه كيبل رئيسي ضخم، يبدأ من الأرض في طرف، يركب فوق البرج الأول، ينحني فوق البحر، يركب البرج الثاني، وينزل للأرض في الطرف الثاني. ومنه تتدلّى كيابل عمودية تشيل الطريق.",
+     "shot": "suspension_cable",
+     "note": "The main cable drawn in one continuous stroke over both towers; hangers drop; the deck appears.",
+     "labels": [
+      "الجسر المعلّق · Suspension Bridge"
+     ]
+    },
+    {
+     "id": "c4p11",
+     "text": "كل وزن الجسر يتحوّل لشدّ في هالكيبل… وهالشد لازم ينربط في شي. عشان كذا في الطرفين فيه كتل خرسانية عملاقة اسمها «المراسي»… في جسر البوابة الذهبية في أمريكا، الواحدة منها وزنها أكثر من خمسين ألف طن.",
+     "shot": "anchorage",
+     "note": "Tension arrows running along the cable into a massive anchorage block.",
+     "labels": [
+      "المراسي · Anchorages"
+     ]
+    },
+    {
+     "id": "c4p12",
+     "text": "طيب، الكيبل نفسه… كيف يركّبونه بين برجين، فوق البحر؟",
+     "shot": "cable_spinning"
+    },
+    {
+     "id": "c4p13",
+     "text": "ما يجيبونه جاهز. يغزلونه! مثل ما تنغزل الخيوط.",
+     "shot": "cable_spinning"
+    },
+    {
+     "id": "c4p14",
+     "text": "عجلة تروح وترجع فوق البحر، كل مرة تسحب معها سلك حديد… ويتكرر هالشي آلاف المرات. في جسر البوابة الذهبية، الكيبل الواحد فيه سبعة وعشرين ألف وخمسمية واثنين وسبعين سلك. تنجمع في حزم، وبعدين تنضغط مع بعض لين تصير كيبل واحد قطره قرابة متر.",
+     "shot": "cable_spinning",
+     "note": "A spinning wheel shuttles across; wires accumulate; a cross-section shows 61 hexagonal bundles compacted into one round cable.",
+     "labels": [
+      "٢٧٬٥٧٢ سلك"
+     ]
+    },
+    {
+     "id": "c4p15",
+     "text": "والسباق على أطول مسافة ما وقف. سنة ألف وتسعمية وخمسة وتسعين، وجسر أكاشي كايكيو في اليابان تحت الإنشاء، ضرب زلزال كوبي. الجسر ما طاح… بس الأرض تحرّكت، وبعّدت البرجين عن بعض حوالي متر. فالجسر انتهى أطول من تصميمه: ألف وتسعمية وواحد وتسعين متر بين البرجين.",
+     "shot": "akashi_quake",
+     "note": "The two towers on the seabed; a ground-shake effect; one tower slides ~1 m (exaggerated, with an arrow); the span value updates on a label.",
+     "labels": [
+      "١٬٩٩١ م"
+     ]
+    },
+    {
+     "id": "c4p16",
+     "text": "وفي ألفين واثنين وعشرين، تركيا كسرت الرقم بجسر جناق قلعة: ألفين وثلاثة وعشرين متر. والرقم مو صدفة… ألفين وثلاثة وعشرين هي السنة اللي كمّلت فيها الجمهورية التركية مية سنة.",
+     "shot": "record_spans",
+     "note": "The two record bridges side by side to scale.",
+     "labels": [
+      "٢٬٠٢٣ م"
+     ]
+    }
+   ]
+  },
+  {
+   "num": "الفصل ٥",
+   "title_ar": "الأعداء الثلاثة: الريح، الملح، والسفن",
+   "title_en": "Three enemies: wind, salt and ships",
+   "card": true,
+   "paragraphs": [
+    {
+     "id": "c5p01",
+     "text": "بنينا الجسر. بس الشغل ما خلص… لأن له ثلاث أعداء ما يناموا أبد: الريح، والملح، والسفن.",
+     "shot": "tacoma_twist"
+    },
+    {
+     "id": "c5p02",
+     "text": "سنة ألف وتسعمية وأربعين، في ولاية واشنطن الأمريكية، افتتحوا جسر معلّق جديد اسمه «تاكوما ناروز». من أول أيامه، الناس لاحظوا إنه يتموّج مع الريح… لدرجة إنهم سمّوه «جيرتي الراقصة».",
+     "shot": "tacoma_twist",
+     "labels": [
+      "جسر تاكوما ناروز · Tacoma Narrows Bridge — 1940"
+     ]
+    },
+    {
+     "id": "c5p03",
+     "text": "وبعد حوالي أربعة شهور، في يوم ريحه مو قوية — حوالي أربعة وستين كيلو بالساعة — الجسر بدأ يلتوي. جنب يطلع وجنب ينزل… والالتواء يكبر ويكبر… لين انقطع وطاح في النهر.",
+     "shot": "tacoma_twist",
+     "note": "Iso model of a thin, flat deck twisting with increasing amplitude (stylised, our own animation, not archival footage)."
+    },
+    {
+     "id": "c5p04",
+     "text": "كثير من الكتب تقول السبب «الرنين»… إن الريح هزّته على ترددّه بالضبط، مثل ما تدف أحد على المرجيحة. بس هذا التفسير مو دقيق.",
+     "shot": "flutter_loop"
+    },
+    {
+     "id": "c5p05",
+     "text": "اللي صار اسمه «الرفرفة». الجسر كان نحيف ومسطّح، والريح لما تمر عليه تدفّه يلتوي… والالتواء نفسه يغيّر طريقة مرور الريح عليه، فتدفّه أكثر. يعني الجسر صار يغذّي اهتزازه بنفسه… مثل ورقة ترفرف في الريح.",
+     "shot": "flutter_loop",
+     "note": "Airflow lines over the deck section; the twist changes the flow, which pushes the twist further (a feedback loop drawn as a circular arrow).",
+     "labels": [
+      "الرفرفة · Aeroelastic Flutter"
+     ]
+    },
+    {
+     "id": "c5p06",
+     "text": "ومن يومها، صار أي جسر كبير يتجرّب نموذج منه في نفق رياح قبل ما ينبني.",
+     "shot": "wind_tunnel",
+     "note": "A deck-section model in a wind tunnel with smoke lines."
+    },
+    {
+     "id": "c5p07",
+     "text": "العدو الثاني هو الملح… وهذا عدو جسورنا بالذات.",
+     "shot": "chloride_rebar"
+    },
+    {
+     "id": "c5p08",
+     "text": "الخرسانة من داخلها فيها حديد تسليح، وهو اللي يعطيها قوتها. بس موية البحر فيها ملح، والكلوريد اللي فيه يتسلّل شوي شوي داخل الخرسانة لين يوصل للحديد… ويبدأ الصدأ.",
+     "shot": "chloride_rebar",
+     "note": "Cutaway of concrete with rebar; chloride dots creep inward from the surface; the rebar turns rusty."
+    },
+    {
+     "id": "c5p09",
+     "text": "والصدأ مشكلته إنه ينتفخ. ياخذ مكان أكبر من الحديد الأصلي، فيكسر الخرسانة من داخلها.",
+     "shot": "rust_spall",
+     "note": "The rust layer expands; cracks propagate to the surface; a chunk spalls off."
+    },
+    {
+     "id": "c5p10",
+     "text": "وفي الخليج الوضع أصعب: موية مالحة، وحرارة، ورطوبة… لدرجة إن باحثين سعوديين وصفوا المنطقة بإنها «مختبر طبيعي لتسريع التآكل».",
+     "shot": "dense_concrete"
+    },
+    {
+     "id": "c5p11",
+     "text": "عشان كذا الجسور البحرية في الخليج تنصمّم بخرسانة أكثف، فيها مواد تقلّل دخول الملح، وأحياناً حديد مقاوم للصدأ… وتنراقب وتنصان طول عمرها.",
+     "shot": "dense_concrete",
+     "note": "Two concrete samples side by side: normal vs dense; chloride dots stop early in the dense one."
+    },
+    {
+     "id": "c5p12",
+     "text": "العدو الثالث: السفن.",
+     "shot": "ship_drift_map"
+    },
+    {
+     "id": "c5p13",
+     "text": "سفينة الحاويات الحديثة ممكن يكون وزنها قريب من مية ألف طن… ولو فقدت السيطرة، ما فيه عمود خرسانة يوقفها.",
+     "shot": "ship_drift_map"
+    },
+    {
+     "id": "c5p14",
+     "text": "سنة ألفين وأربعة وعشرين، في مدينة بالتيمور الأمريكية، سفينة حاويات اسمها «دالي» طفت الكهرباء فيها وهي طالعة من الميناء. فقدت التحكم… وصدمت واحد من أعمدة جسر «فرانسيس سكوت كي»، وانهار الجسر. وراح ضحيته ستة عمّال كانوا يشتغلون في صيانة الطريق فوقه.",
+     "shot": "ship_drift_map",
+     "note": "Top-down map view: the ship's track drifting off the channel toward a pier (abstract, no collapse imagery, no people).",
+     "labels": [
+      "جسر فرانسيس سكوت كي · Francis Scott Key Bridge — 2024"
+     ]
+    },
+    {
+     "id": "c5p15",
+     "text": "التحقيق الرسمي الأمريكي وصل لنتيجة صادمة: السبب المباشر سلك كهربائي مرخي داخل السفينة. بس الجسر نفسه… كانت حماية أعمدته ضعيفة. واحتمال انهياره من صدمة سفينة كان تقريباً ثلاثين ضعف الحد المقبول… وما أحد قيّم هالخطر قبلها.",
+     "shot": "risk_bars",
+     "note": "A simple bar: \"acceptable risk\" vs a bar ~30× taller."
+    },
+    {
+     "id": "c5p16",
+     "text": "وهالدرس كان معروف من قبل. سنة ألف وتسعمية وثمانين، في فلوريدا، سفينة صدمت جسر «صنشاين سكاي واي»، وانهار جزء منه، ومات خمسة وثلاثين شخص. والجسر اللي انبنى بداله، انحمت أعمدته بأنظمة حماية خاصة.",
+     "shot": "pier_dolphins",
+     "labels": [
+      "جسر صنشاين سكاي واي · Sunshine Skyway Bridge — 1980"
+     ]
+    },
+    {
+     "id": "c5p17",
+     "text": "وش هي الحماية؟ أشياء مثل جزر صناعية صغيرة حوالين الأعمدة، أو أسطوانات ضخمة في الموية اسمها «الدلافين»… وظيفتها إن السفينة تصدم فيها هي، قبل لا توصل للعمود.",
+     "shot": "pier_dolphins",
+     "note": "Iso: a pier ringed by protective cylinders; a ship model drifts in, hits a dolphin, and stops short of the pier.",
+     "labels": [
+      "الدلافين · Dolphins"
+     ]
+    },
+    {
+     "id": "c5p18",
+     "text": "وهذا بالضبط اللي سوّوه في جسر أوريسند: حوالين أعمدته الرئيسية جزر صغيرة… تحميه من أي سفينة تضيع طريقها.",
+     "shot": "pier_dolphins"
+    }
+   ]
+  },
+  {
+   "num": "الفصل ٦",
+   "title_ar": "نرجع لجسرنا",
+   "title_en": "Back to our bridge",
+   "card": true,
+   "paragraphs": [
+    {
+     "id": "c6p01",
+     "text": "نرجع لجسرنا. جسر الملك فهد صار له قرابة أربعين سنة… واقف على أسطوانات خرسانية مغروسة في قاع الخليج، تحت ضغط الموية، والملح، والحرارة، وملايين السيارات.",
+     "shot": "causeway_return",
+     "note": "Back to the cold-open framing: the causeway at golden hour, camera under the water rising past the piers."
+    },
+    {
+     "id": "c6p02",
+     "text": "وكل شي تكلّمنا عنه موجود فيه: أساسات نزلت لين لقت الأرض اللي تشيلها، وكمرات خرسانية مجوّفة، وجزء مرتفع انبنى بالميزان فوق ممر السفن.",
+     "shot": "recap",
+     "note": "Quick recap montage of chapters 1, 4 and 5 visuals, each lasting one beat."
+    },
+    {
+     "id": "c6p03",
+     "text": "والقصة ما خلصت. فيه خطط لجسر ثاني بين السعودية والبحرين، اسمه «جسر الملك حمد»، فيه طريق وسكة قطار… وللحين في مرحلة التخطيط.",
+     "shot": "gulf_map",
+     "note": "Gulf map: the existing causeway in solid line, the planned one dashed."
+    },
+    {
+     "id": "c6p04",
+     "text": "وفيه فكرة أكبر: جسر يربط السعودية بمصر فوق البحر الأحمر، عند جزيرة تيران… يعني جسر بين آسيا وأفريقيا. أُعلن عنه من سنين… وللحين مقترح.",
+     "shot": "redsea_map"
+    },
+    {
+     "id": "c6p05",
+     "text": "بس لو انبنى… تخيّل حجم التحديات: موية أعمق بكثير من الخليج، وشعاب مرجانية، وممر بحري مهم للمنطقة كلها.",
+     "shot": "redsea_map",
+     "note": "Red Sea map: dashed proposed line across the Strait of Tiran, with coral-reef texture."
+    },
+    {
+     "id": "c6p06",
+     "text": "المرة الجاية لما تمر على الجسر، وتشوف البحر يمينك ويسارك… تذكّر إن أهم جزء في الجسر، هو الجزء اللي ما تشوفه.",
+     "shot": "final_rise",
+     "note": "Final shot: camera rises from the seabed, past the cylinders, up the pier, to the cars driving at sunset."
+    },
+    {
+     "id": "c6p07",
+     "text": "تابعنا… عشان تعرف الهندسة اللي ورا الأشياء اللي تشوفها كل يوم.",
+     "shot": "final_rise"
+    }
+   ]
+  }
+ ]
+}
