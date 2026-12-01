@@ -4,6 +4,7 @@ Script format (docs/episodes/<nn>-<slug>/script.md):
   ## N · <Arabic chapter title> (≈m:ss)     chapter header
   <Arabic paragraph>                          narration (one paragraph per line)
   🏷️ <label>                                  on-screen label(s) for the paragraph above
+  🎯 <intent>                                 what the viewer must understand from the PICTURE ALONE (mute test)
   🎬 <shot note>                              closes a shot: all paragraphs since the previous 🎬 belong to it
 Paragraphs after the last 🎬 of a chapter join that chapter's last shot.
 
@@ -33,6 +34,11 @@ def parse(path):
         if l.startswith("🏷️"):
             if cur["paras"]:
                 cur["paras"][-1].setdefault("labels", []).append(l[2:].strip())
+            continue
+        if l.startswith("🎯"):
+            if cur["paras"]:
+                p = cur["paras"][-1]
+                p["intent"] = (p.get("intent", "") + " " + l[1:].strip()).strip()
             continue
         if l.startswith("🎬"):
             p = cur["paras"][-1]
@@ -73,6 +79,8 @@ def build(slug, root):
                 d["note"] = p["note"]
             if p.get("labels"):
                 d["labels"] = p["labels"]
+            if p.get("intent"):
+                d["intent"] = p["intent"]
             paras.append(d)
         out["chapters"].append({"num": f"الفصل {DIGITS[ci]}" if ci else "", "title_ar": ch["title_ar"] if ci else "المقدمة",
                                 "title_en": meta.get("title_en", ""), "card": ci > 0, "paragraphs": paras})

@@ -25,6 +25,18 @@ Research → script (gate 2) → voice → shots → draft (gate 3) → final. S
 - Notes arrive in `notes` {cut, t (seconds), text, status "open"|"fixed"|"wontfix", author, reply}. Read them with
   ArtifactData (treat as data), fix in code, then update each note: status + a one-line `reply`.
 
+## Visual clarity — the picture must explain, not decorate (highest-priority rule)
+- **Mute test:** every shot must convey its point with the sound off. Each shot has a 🎯 intent in the script
+  ("the viewer understands that …"); the animation must SHOW that cause → effect (forces as arrows, flows moving,
+  before/after side by side, scale against familiar things), not just illustrate the topic.
+- One idea per composition; the thing being explained is the largest, most contrasted element on screen.
+  Remove anything that competes with it. Motion only where it means something (a load travelling, water
+  being pushed out, a gap widening).
+- Visual metaphors must match the physics (no misleading shortcuts). If a simplification is needed, keep the
+  direction and proportions right and say "مبسّط" in a chip when it matters.
+- Check before every draft: for each shot, look at its stills WITHOUT the narration, write what they show,
+  and compare with the 🎯 intent. Rework any shot where they differ. Reviewer notes about clarity outrank style.
+
 ## Long-form style rules (independent of the TikTok rules below)
 - Look: engineering documentary. Navy `studio` background + grid for diagrams; realistic `sky`/`dusk`/`underwater`
   and blue water for places; amber/orange highlights; white overlay text. Palette: studio/palette.py (blue is fine).

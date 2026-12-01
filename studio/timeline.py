@@ -24,8 +24,8 @@ PUNCT = ("…", "،", ".", "؟", "!", "؛", ":")
 
 
 class Para:
-    def __init__(self, pid, text, shot, chapter, note=""):
-        self.id, self.text, self.shot, self.chapter, self.note = pid, text, shot, chapter, note
+    def __init__(self, pid, text, shot, chapter, note="", intent=""):
+        self.id, self.text, self.shot, self.chapter, self.note, self.intent = pid, text, shot, chapter, note, intent
         self.start = self.end = 0.0
         self.words = []            # [(w, s, e)] global seconds
 
@@ -36,6 +36,11 @@ class Shot:
         self.paras = paras
         self.chapter = paras[0].chapter
         self.start = self.end = 0.0
+
+    @property
+    def intent(self):
+        """What this shot must make the viewer understand without the narration."""
+        return " ".join(p.intent for p in self.paras if p.intent)
 
     @property
     def d(self):
@@ -100,7 +105,7 @@ class Episode:
         self.paras = []
         for ci, ch in enumerate(self.chapters):
             for p in ch["paragraphs"]:
-                self.paras.append(Para(p["id"], p["text"], p["shot"], ci, p.get("note", "")))
+                self.paras.append(Para(p["id"], p["text"], p["shot"], ci, p.get("note", ""), p.get("intent", "")))
         tpath = os.path.join(self.dir, "voice", "timings.json")
         if timing == "auto":
             timing = "voice" if os.path.exists(tpath) else "synthetic"
