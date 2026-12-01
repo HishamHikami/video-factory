@@ -106,13 +106,11 @@ def pier_model(ctx, iso, t, a_piles=1.0, water_a=0.42, ship_x=None):
         cylinder(ctx, iso, 0, py, -720, 44, 300, CONCRETE, 0.30 + 0.70 * a_piles)
     box(ctx, iso, -45, -150, -420, 90, 300, 480, shade(CONCRETE, 0.92))
     box(ctx, iso, X0, Y0, -420, SZ, SZ, 480, WATER, alpha=water_a, edge=False)
+    if ship_x is not None:                         # on the water, behind the deck
+        ctx.save(); ctx.translate(*iso.p(ship_x, -300, 60)); ctx.scale(0.22, 0.22); ship(ctx, 0, 0, t=t); ctx.restore()
     box(ctx, iso, -45, -150, 60, 90, 300, 90, shade(CONCRETE, 0.92))
     box(ctx, iso, -360, -170, 150, 720, 340, 40, CONCRETE)
-    for k, x in enumerate((-250, 120)):
-        p = iso.p(x + (t * 60) % 200, 0, 190)
-        car(ctx, p[0], p[1], 0.45, CAR_COLS[k])
-    if ship_x is not None:
-        ctx.save(); ctx.translate(*iso.p(ship_x, -300, 60)); ctx.scale(0.22, 0.22); ship(ctx, 0, 0, t=t); ctx.restore()
+    iso_traffic(ctx, iso, t, -340, 340, [(-80, -1), (80, 1)], 190, n=3, speed=90)
 
 
 @shot("pier_cutaway")

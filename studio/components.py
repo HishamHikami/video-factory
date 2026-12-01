@@ -486,3 +486,32 @@ class GeoMap:
 
 def lerp_box(b0, b1, k):
     return tuple(lerp(a, b, k) for a, b in zip(b0, b1))
+
+
+# ================================================================== isometric vehicles
+def iso_car(ctx, iso, x, y, z, col, along="x", L=64, Wd=30, alpha=1.0):
+    """Small isometric car whose long axis follows world x (along='x') or y; (x, y) = centre, z = road."""
+    from engine.iso import box
+    glass = (0.24, 0.32, 0.40)
+    if along == "x":
+        box(ctx, iso, x - L / 2, y - Wd / 2, z, L, Wd, 11, col, alpha)
+        box(ctx, iso, x - L * 0.22, y - Wd / 2 + 3, z + 11, L * 0.46, Wd - 6, 9, glass, alpha)
+        box(ctx, iso, x - L * 0.2, y - Wd / 2 + 4, z + 20, L * 0.42, Wd - 8, 2.5, shade(col, 1.05), alpha)
+    else:
+        box(ctx, iso, x - Wd / 2, y - L / 2, z, Wd, L, 11, col, alpha)
+        box(ctx, iso, x - Wd / 2 + 3, y - L * 0.22, z + 11, Wd - 6, L * 0.46, 9, glass, alpha)
+        box(ctx, iso, x - Wd / 2 + 4, y - L * 0.2, z + 20, Wd - 8, L * 0.42, 2.5, shade(col, 1.05), alpha)
+
+
+def iso_traffic(ctx, iso, t, x0, x1, lanes, z, n=3, speed=70, alpha=1.0):
+    """Cars driving along world x between x0..x1. lanes: [(y, direction ±1), ...].
+    Drawn back-to-front (smaller y lanes first, then by x) so overlaps stay correct."""
+    cars = []
+    span = x1 - x0
+    for li, (ly, dirn) in enumerate(lanes):
+        for k in range(n):
+            u = ((k / n) + dirn * t * speed / span + li * 0.37) % 1.0
+            cars.append((ly, x0 + span * u, CAR_COLS[(li * n + k) % len(CAR_COLS)]))
+    for ly, x, col in sorted(cars, key=lambda c: (c[0] + c[1])):
+        edge = min(1.0, (x - x0) / 40, (x1 - x) / 40)              # fade at the deck ends
+        iso_car(ctx, iso, x, ly, z, col, alpha=alpha * max(0.0, edge))

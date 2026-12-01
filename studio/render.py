@@ -214,11 +214,45 @@ def build_audio(ep, t0=0.0, t1=None):
     fx = tr.finish(fade=1.5)
     vpath = os.path.join(ep.dir, "voice", "voice.wav")
     voice = sfxmod.decode_audio(vpath) if os.path.exists(vpath) else np.zeros(1)
-    m = sfxmod.mix(voice, fx, ep.total, sfx_gain=0.45)
+    m = mix_longform(voice, fx, ep.total)
     a, b = int(t0 * sfxmod.SR), int(t1 * sfxmod.SR)
     out = os.path.join(ep.dir, "out", "mix.wav")
     sfxmod.write_wav(out, m[a:b])
     return out
+
+
+VOICE_RMS_DB = -20.0      # narration level during speech
+SFX_BELOW_DB = 22.0       # effects sit this far under the voice (before ducking)
+SFX_PEAK_DB = -16.0       # hard ceiling for any effect transient
+DUCK_DB = 8.0             # extra reduction of effects while someone speaks
+
+
+def _db(x):
+    return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
+
+
+def mix_longform(voice, fx, duration):
+    """Voice-first mix: normalise the narration, place effects SFX_BELOW_DB under it, cap their peaks,
+    and duck them while the voice is speaking."""
+    sr = sfxmod.SR
+    n = int(sr * duration)
+    v = np.zeros(n); v[:min(n, len(voice))] = voice[:n]
+    s = np.zeros(n); s[:min(n, len(fx))] = fx[:n]
+    speech = np.abs(v) > 0.01
+    if speech.any():
+        v *= 10 ** ((VOICE_RMS_DB - _db(v[speech])) / 20)
+    active = np.abs(s) > 1e-4
+    if active.any():
+        s *= 10 ** ((VOICE_RMS_DB - SFX_BELOW_DB - _db(s[active])) / 20)
+    ceil = 10 ** (SFX_PEAK_DB / 20)
+    s = np.tanh(s / ceil) * ceil                                    # soft-limit transients
+    env = sfxmod._movavg_same(np.abs(v), int(0.05 * sr))
+    gate = np.clip(env / (10 ** ((VOICE_RMS_DB - 12) / 20)), 0, 1)
+    gate = np.clip(sfxmod._movavg_trailing(gate, int(0.3 * sr)) * 1.6, 0, 1)   # smooth release
+    s *= 1 - (1 - 10 ** (-DUCK_DB / 20)) * gate
+    out = v + s
+    peak = np.abs(out).max()
+    return out * (0.95 / peak) if peak > 0.95 else out
 
 
 def mux(ep, video, audio, preset):
