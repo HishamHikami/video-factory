@@ -255,14 +255,13 @@ def mix_longform(voice, fx, duration):
     return out * (0.95 / peak) if peak > 0.95 else out
 
 
-def _loudnorm_filter(audio, I=-14.0, TP=-1.5, LRA=11.0):
-    """Two-pass EBU R128 normalisation (accurate on speech with pauses)."""
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", audio, "-af",
-                        f"loudnorm=I={I}:TP={TP}:LRA={LRA}:print_format=json", "-f", "null", "-"],
-                       capture_output=True, text=True)
-    m = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
-    return (f"loudnorm=I={I}:TP={TP}:LRA={LRA}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
-            f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+def _loudnorm_filter(audio, I=-14.0):
+    """Measured gain to the target integrated loudness, then a soft peak limiter (≈ -1.5 dBTP)."""
+    import re as _re
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", audio, "-af", "ebur128", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    measured = float(_re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
+    return f"volume={I - measured:.2f}dB,alimiter=limit=0.84:attack=5:release=60:level=false"
 
 
 def mux(ep, video, audio, preset):
