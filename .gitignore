@@ -5,3 +5,4 @@ __pycache__/
 *.tmp.*
 .env
 episodes/.current
+episodes/*/voice/voice.wav

@@ -218,6 +218,9 @@ def build_audio(ep, t0=0.0, t1=None):
         tr.whoosh(cs + 0.1, 0.7, 0.06)
     fx = tr.finish(fade=1.5)
     vpath = os.path.join(ep.dir, "voice", "voice.wav")
+    if not os.path.exists(vpath) and ep.timing == "voice":
+        from . import voice as _voice                 # all chapters cached -> stitch only, no TTS calls
+        _voice.generate(ep, only=[])
     voice = sfxmod.decode_audio(vpath) if os.path.exists(vpath) else np.zeros(1)
     m = mix_longform(voice, fx, ep.total)
     a, b = int(t0 * sfxmod.SR), int(t1 * sfxmod.SR)

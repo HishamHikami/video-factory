@@ -62,35 +62,35 @@ def truck(ctx, x, y, s=1.0, col=(0.85, 0.85, 0.82)):
 @shot("load_path", bg="underwater")
 def load_path(ctx, t, d, s):
     i, tl, dl = cut_at(t, s, ["أحياناً", "فالمهندس", "الخرسانة،", "والسيارات،", "والشاحنات", "فوق", "«الأساسات»."])
-    pile_bottom = ROCKLINE(CX) + 40
-    ctx.save()
-    if i == 0:
-        C = (CX, lerp(640, 880, ease_io(seg(tl, 0, dl))), 1.6)
-    elif i == 1:
-        C = (CX - 200, 640, 1.15)
-    elif i == 7:
-        C = (CX, 640, 1.0 + 0.25 * ease_io(seg(tl, 0, 1.5)))
-    else:
-        C = (CX, 540 + 20 * math.sin(t * 0.3), 1.0)
-    cam(ctx, *C)
+    u = ease_io(seg(tl, 0, dl))
+    C = [(CX, lerp(640, 880, u), 1.6),                 # 0 rock layer
+         (CX - 200, 640, 1.15),                       # 1 depth
+         (CX, 560, 0.92),                             # 2 the engineer's task (wide)
+         (CX - 320, 230, 1.7),                        # 3 concrete on the deck
+         (CX + 180, 230, 1.6),                        # 4 cars
+         (CX, 280, 1.25),                             # 5 trucks
+         (CX, lerp(260, 820, u), 1.45),               # 6 follow the load down
+         (CX, 640, 1.0 + 0.25 * ease_io(seg(tl, 0, 1.5)))][i]   # 7 foundations
     P = lambda x, y: cam_pt(*C, x, y)
-    background(ctx, "sky")
+    ctx.save(); cam(ctx, *C)
     ctx.rectangle(-500, -400, W + 1000, SEA_TOP + 400); ctx.set_source_rgb(*SKY_HZ); ctx.fill()
     water_section(ctx, -500, W + 500, SEA_TOP, 700, t, amp=4)
     section_bed(ctx)
     for px in (CX - 560, CX, CX + 560):
-        deck_on_pier(ctx, px, 210, 570, ROCKLINE(px) + 40, alpha=1.0)
+        deck_on_pier(ctx, px, 210, 570, ROCKLINE(px) + 40)
     deck_slab(ctx, 170)
-    k_c, k_v, k_t = (1.0 if i > 2 else 0), (1.0 if i > 3 else 0), (1.0 if i > 4 else 0)
-    if i == 3: k_v = ease(seg(tl, 0, 0.5))
-    if i == 4: k_t = ease(seg(tl, 0, 0.5))
-    for j in range(5):
-        if k_v:
-            car(ctx, CX - 700 + j * 330 + (t * 40) % 60, 170, 0.7 * k_v, CAR_COLS[j % 6])
-    if k_t:
-        truck(ctx, CX - 260 + (t * 30) % 60, 170, 0.85 * k_t); truck(ctx, CX + 420, 170, 0.85 * k_t, WHITE)
+    k_v = 1.0 if i > 3 else (ease(seg(tl, 0, 0.5)) if i == 3 else 0)
+    k_t = 1.0 if i > 4 else (ease(seg(tl, 0, 0.5)) if i == 4 else 0)
+    if i >= 3:
+        for j in range(4):
+            car(ctx, CX - 760 + j * 330 + (t * 40) % 60, 170, 0.7, CAR_COLS[j % 6]) if k_v else None
+        if k_t:
+            truck(ctx, CX + 520 + (t * 30) % 60, 170, 0.85); truck(ctx, CX + 780, 170, 0.85, WHITE)
+        # weight arrows on the deck (world space, so the camera frames them)
+        for j in range(9):
+            x = CX - 900 + j * 225
+            arrow(ctx, (x, 40), (x, 160), ORANGE, 8, 24, ease(seg(tl, 0, 0.4)) if i == 3 else 1.0)
     ctx.restore()
-    # overlays (screen space)
     if i == 0:
         label(ctx, "طبقة صلبة", "Firm layer (rock)", 520, 260, seg(tl, 0.3, 0.8), target=P(CX - 200, ROCKLINE(CX - 200) + 60))
     elif i == 1:
@@ -100,21 +100,14 @@ def load_path(ctx, t, d, s):
     elif i in (3, 4, 5):
         names = ["الخرسانة", "السيارات", "الشاحنات"]
         for j in range(i - 2):
-            chip(ctx, names[j], 560 + j * 400, 90, 1.0 if j < i - 3 else seg(tl, 0, 0.3))
-        n_arr = 3 + 3 * (i - 3)
-        for j in range(n_arr):
-            x = 260 + j * (1400 / max(1, n_arr - 1))
-            arrow(ctx, (x, 40), (x, 150), ORANGE, 7, 22, ease(seg(tl, 0, 0.4)))
+            chip(ctx, names[j], 560 + j * 400, 860, 1.0 if j < i - 3 else seg(tl, 0, 0.3), ORANGE)
     elif i == 6:
         x = CX
-        path = [P(x, 150), P(x, 560), P(x - 33, 600), P(x - 33, ROCKLINE(x) + 30)]
-        flow_arrows(ctx, path, t, ORANGE, n=7, speed=0.45, size=30)
-        path2 = [P(x, 560), P(x + 33, 600), P(x + 33, ROCKLINE(x) + 30)]
-        flow_arrows(ctx, path2, t + 0.3, ORANGE, n=4, speed=0.45, size=30)
+        flow_arrows(ctx, [P(x, 150), P(x, 560), P(x - 33, 600), P(x - 33, ROCKLINE(x) + 30)], t, ORANGE, n=7, speed=0.45, size=34)
+        flow_arrows(ctx, [P(x, 560), P(x + 33, 600), P(x + 33, ROCKLINE(x) + 30)], t + 0.3, ORANGE, n=4, speed=0.45, size=34)
         label(ctx, "الحمل ينزل لين الصخر", "Load path", 1450, 760, seg(tl, 0.6, 1.1), target=P(CX + 40, ROCKLINE(CX)))
     elif i == 7:
         a = ease(seg(tl, 0, 0.6))
-        # glow the foundation zone of the centre pier (camera z ramps, approximate the zoomed box)
         bx0, by0 = P(CX - 90, 540)
         bx1, by1 = P(CX + 90, ROCKLINE(CX) + 50)
         rrect(ctx, bx0, by0, bx1 - bx0, by1 - by0, 16)
@@ -131,18 +124,21 @@ def cofferdam(ctx, t, d, s):
     i, tl, dl = cut_at(t, s, ["أبسطها", "سد", "ألواح", "وتسكّر", "تشفط", "فجأة", "كأنك"])
     drop = ease_out(seg(t, s.at("سد") - 0.1, s.at("سد") + 1.4))
     inner = ease_io(seg(t, s.at("تشفط"), s.at("تشفط") + 2.2))
-    ctx.save()
-    if i == 2:
-        cam(ctx, CD_L, 420, 2.0)
-    elif i in (5, 6, 7):
-        cam(ctx, CX, 470, 1.35 + 0.05 * tl / dl)
-    else:
-        punch(ctx, tl, dl, 0.04)
+    u = seg(tl, 0, dl)
+    C = [(CX, 540, 1.0 + 0.04 * u),                   # 0 wide sea
+         (380, 480, 1.7),                             # 1 shallow: close on the depth
+         (CX, 520, 1.15),                             # 2 piles drop in
+         (CD_L, 420, 2.0),                            # 3 vibro-hammer close-up
+         (CX, 540, 0.9),                              # 4 ring closes (with top-view inset)
+         (CX + 120, 470, 1.4),                        # 5 pumping
+         (CX, 520, 1.6) if tl < dl * 0.5 else (900, 560, 2.2),   # 6 dry pit, then close on the workers
+         (CX, 540, 1.0)][i]
+    P = lambda x, y: cam_pt(*C, x, y)
+    ctx.save(); cam(ctx, *C)
     ctx.rectangle(-500, -400, W + 1000, CD_SURF + 400); ctx.set_source_rgb(*SKY_HZ); ctx.fill()
     water_section(ctx, -500, W + 500, CD_SURF, 640, t, amp=4)
     seabed_layers(ctx, -500, W + 500, [(wavy(CD_BED, 6), SAND, "sand"), (wavy(700, 10, phase=2), MUD, "mud"),
                                        (wavy(860, 14, phase=1), ROCK, "rock")], seed=31)
-    # water inside the ring is pumped out: redraw the pit as dry + lowered water
     if inner > 0:
         lvl = lerp(CD_SURF, CD_BED, inner)
         ctx.rectangle(CD_L + 14, CD_SURF - 40, CD_R - CD_L - 28, lvl - CD_SURF + 40); ctx.set_source_rgb(*SKY_HZ); ctx.fill()
@@ -151,126 +147,123 @@ def cofferdam(ctx, t, d, s):
         g.add_color_stop_rgb(0, *shade(WATER, 1.1)); g.add_color_stop_rgb(1, *WATER)
         ctx.set_source(g); ctx.fill()
         ctx.rectangle(CD_L + 14, CD_BED - 6, CD_R - CD_L - 28, 14); ctx.set_source_rgb(*SAND); ctx.fill()
-    for x in (CD_L, CD_R):                        # sheet piles
-        top = lerp(-200, CD_SURF - 80, drop)
+    for x in (CD_L, CD_R):
+        top = lerp(-900, CD_SURF - 80, drop)
         ctx.rectangle(x - 10, top, 20, 380); ctx.set_source_rgb(*STEEL_D); ctx.fill()
         for k in range(8):
             ctx.rectangle(x - 10, top + k * 48, 20, 3); ctx.set_source_rgb(*shade(STEEL_D, 0.7)); ctx.fill()
-    if i == 2:                                     # vibro hammer on the left pile
+    if i == 3:
         hy = CD_SURF - 80 - 70 + 4 * math.sin(t * 60)
         ctx.rectangle(CD_L - 40, hy, 80, 70); ctx.set_source_rgb(*AMBER); ctx.fill()
         ctx.move_to(CD_L, hy); ctx.line_to(CD_L, -400); ctx.set_source_rgb(*RUBBER); ctx.set_line_width(4); ctx.stroke()
         motion_lines(ctx, (CD_L + 70, hy + 35), (0, 1), n=3, length=30, col=WHITE, alpha=0.7, width=3)
-    if i >= 4 and inner < 1:                       # pump hose over the wall
+    if i >= 5 and inner < 1:
         ctx.set_source_rgb(*RUBBER); ctx.set_line_width(10)
         ctx.move_to(CX, lerp(CD_SURF + 30, CD_BED - 10, inner)); ctx.curve_to(CX, 200, CD_R + 80, 200, CD_R + 160, CD_SURF + 10)
         ctx.stroke()
         flow_arrows(ctx, [(CX, CD_SURF + 20), (CX, 220), (CD_R + 160, CD_SURF)], t, WHITE, n=4, speed=0.8, size=20)
-    if i >= 5:
+    if i >= 6:
         for j, x in enumerate((830, 960, 1090)):
             person(ctx, x + 10 * math.sin(t + j), CD_BED, 120, (0.95, 0.55, 0.15))
     ctx.restore()
     if i == 0:
         chip(ctx, "فيه أكثر من طريقة", CX, 110, seg(tl, 0.1, 0.4))
     elif i == 1:
-        dim_line(ctx, (300, CD_SURF), (300, CD_BED), "موية مو عميقة", seg(tl, 0.1, 0.7), col=WATER_L)
-    elif i == 3:                                   # top view inset: the ring closes
-        cx_, cy_, r = 1580, 260, 150
-        ctx.arc(cx_, cy_, r + 30, 0, 2 * math.pi); ctx.set_source_rgba(*WATER, 0.95); ctx.fill()
-        n = 28
+        dim_line(ctx, P(300, CD_SURF), P(300, CD_BED), "موية مو عميقة", seg(tl, 0.1, 0.7), col=WATER_L)
+    elif i == 4:
+        ctx.rectangle(0, 0, W, H); ctx.set_source_rgba(*NAVY, 0.55 * ease(seg(tl, 0, 0.3))); ctx.fill()
+        cx_, cy_, r = CX, 480, 250
+        ctx.arc(cx_, cy_, r + 50, 0, 2 * math.pi); ctx.set_source_rgba(*WATER, 0.97); ctx.fill()
+        n = 32
         shown = int(n * ease(seg(tl, 0, dl * 0.8)))
         for k in range(shown):
             a0 = 2 * math.pi * k / n
             ctx.save(); ctx.translate(cx_ + r * math.cos(a0), cy_ + r * math.sin(a0)); ctx.rotate(a0)
-            ctx.rectangle(-6, -17, 12, 34); ctx.set_source_rgb(*STEEL); ctx.fill(); ctx.restore()
-        draw_text(ctx, "من فوق", cx_, cy_ + r + 64, 30, WHITE, 700)
-    elif i == 4:
+            ctx.rectangle(-9, -25, 18, 50); ctx.set_source_rgb(*STEEL); ctx.fill(); ctx.restore()
+        draw_text(ctx, "منظر من فوق: الألواح تسكّر دايرة", cx_, cy_ + r + 110, 38, WHITE, 700)
+    elif i == 5:
         chip(ctx, "نشفط الموية", CX, 110, seg(tl, 0.1, 0.4), WATER_L)
     elif i == 6:
         headline(ctx, "مكان ناشف… في وسط البحر", seg(tl, 0, 0.4), y=150, size=72)
     elif i == 7:
-        label(ctx, "سد مؤقت", "Cofferdam", 1520, 200, seg(tl, 0, 0.4), target=cam_pt(CX, 470, 1.35 + 0.05 * tl / dl, CD_R, 420))
+        label(ctx, "سد مؤقت", "Cofferdam", 1520, 200, seg(tl, 0, 0.4), target=P(CD_R, 420))
 
 
 # ================================================================ piles_driven_drilled
 @shot("piles_driven_drilled", bg="underwater")
 def piles_driven_drilled(ctx, t, d, s):
     i, tl, dl = cut_at(t, s, ["ضغط", "وصارت", "الثانية:", "أعمدة", "تخترق", "أو", "بالاحتكاك", "تندق", "تنحفر", "وبعدين"])
-    if i in (0, 1, 2):                             # the cofferdam idea breaks down in deep water
+    if i in (0, 1, 2, 3):
+        Cw = [(CX, 540, 1.0 + 0.04 * seg(tl, 0, dl)), (720, 470, 1.7), (CX, 540, 1.0), (CX, 540, 1.0)][i]
+        ctx.save(); cam(ctx, *Cw)
         background(ctx, "sky")
         surf = 160
-        ctx.rectangle(0, 0, W, surf); ctx.set_source_rgb(*SKY_HZ); ctx.fill()
-        water_section(ctx, -50, W + 50, surf, 760, t, amp=4)
-        seabed_layers(ctx, -50, W + 50, [(wavy(760, 8), SAND, "sand"), (wavy(880, 10), MUD, "mud")], seed=33)
+        ctx.rectangle(-300, -300, W + 600, surf + 300); ctx.set_source_rgb(*SKY_HZ); ctx.fill()
+        water_section(ctx, -300, W + 300, surf, 760, t, amp=4)
+        seabed_layers(ctx, -300, W + 300, [(wavy(760, 8), SAND, "sand"), (wavy(880, 10), MUD, "mud")], seed=33)
         bow = 26 * ease(seg(t, s.at("ضغط"), s.at("ضغط") + 2))
         for x, sg in ((720, 1), (1200, -1)):
             ctx.move_to(x - 10, 80); ctx.curve_to(x - 10 + sg * bow, 420, x - 10 + sg * bow, 520, x - 10, 860)
             ctx.line_to(x + 10, 860); ctx.curve_to(x + 10 + sg * bow, 520, x + 10 + sg * bow, 420, x + 10, 80)
             ctx.close_path(); ctx.set_source_rgb(*STEEL_D); ctx.fill()
         ctx.rectangle(735, 80, 450, 680); ctx.set_source_rgb(*SKY_HZ); ctx.fill()
-        if i >= 0:
-            a = ease(seg(t, s.at("ضغط"), s.at("ضغط") + 0.8))
-            for j in range(6):
-                y = 260 + j * 90
-                L = 60 + 20 * j
-                arrow(ctx, (720 - 30 - L, y), (720 - 22, y), CYAN, 6, 18, a)
-                arrow(ctx, (1200 + 30 + L, y), (1200 + 22, y), CYAN, 6, 18, a)
-            label(ctx, "ضغط الموية يزيد مع العمق", "Water pressure grows with depth", 960, 960 if i == 0 else 1200,
-                  seg(t, s.at("ضغط") + 0.5, s.at("ضغط") + 1.0))
+        a = ease(seg(t, s.at("ضغط"), s.at("ضغط") + 0.8))
+        for j in range(6):
+            y = 260 + j * 90
+            L = 60 + 20 * j
+            arrow(ctx, (720 - 30 - L, y), (720 - 22, y), CYAN, 6, 18, a)
+            arrow(ctx, (1200 + 30 + L, y), (1200 + 22, y), CYAN, 6, 18, a)
+        ctx.restore()
         if i == 1:
-            chip(ctx, "أصعب… وأغلى", CX, 960, seg(tl, 0, 0.3), RED)
-        if i == 2:
+            label(ctx, "ضغط الموية يزيد مع العمق", "Water pressure grows with depth", CX, 860, seg(tl, 0.3, 0.8))
+        if s.at("وصارت") <= t < s.at("الثانية:") - 0.15:
+            chip(ctx, "أصعب… وأغلى", CX, 860, seg(t, s.at("وصارت"), s.at("وصارت") + 0.3), RED)
+        if i == 3:
             ctx.rectangle(0, 0, W, H); ctx.set_source_rgba(*NAVY, 0.75 * ease(seg(tl, 0, 0.4))); ctx.fill()
             headline(ctx, "الطريقة الثانية: الخوازيق", seg(tl, 0.1, 0.6), size=92, sub="Piles")
         return
-    # deep-water section for the piles
-    ctx.save()
-    if i in (7, 8, 9):
-        cam(ctx, CX, 520, 1.2 + 0.05 * tl / dl)
-    else:
-        punch(ctx, tl, dl, 0.04)
+    rock = lambda x: 880 + (0 if x < CX else 140)
+    u = seg(tl, 0, dl)
+    C = {4: (CX, 540, 1.0 + 0.04 * u), 5: (600, 760, 1.6), 6: (1320, 560, 1.15), 7: (1320, 700, 1.7),
+         8: (CX, 330, 1.5), 9: (CX, 680, 1.35), 10: (CX, 600, 1.1)}[i]
+    P = lambda x, y: cam_pt(*C, x, y)
+    ctx.save(); cam(ctx, *C)
     water_section(ctx, -400, W + 400, 80, 520, t, amp=4, rays=True)
-    rock = lambda x: 880 + (0 if x < CX else 140)          # rock reachable on the left, deep on the right
     seabed_layers(ctx, -400, W + 400, [(wavy(520, 8), SAND, "sand"), (wavy(620, 12, phase=2), MUD, "mud"),
                                        (wavy(760, 10, phase=3), SILT, "sand"), (rock, ROCK, "rock")], seed=34)
-    if i in (3, 4, 5, 6):
-        # pile A: end-bearing (left)
+    if i in (4, 5, 6, 7):
         ya = lerp(-200, rock(600) - 560 + 40, ease_io(seg(t, s.at("أعمدة"), s.at("الصلبة،", end=True))))
         ctx.rectangle(600 - 34, ya, 68, 600); ctx.set_source_rgb(*CONCRETE); ctx.fill()
         ctx.rectangle(600 - 34, ya, 20, 600); ctx.set_source_rgb(*shade(CONCRETE, 1.08)); ctx.fill()
-        if i >= 4:
-            pulse_ring(ctx, (600, rock(600) + 40), seg(tl % 1.4, 0, 1.4), r0=50, grow=60, squash=0.4) if i == 4 else None
-            label(ctx, "يرتكز على الصخر", "End-bearing pile", 600, 200, seg(t, s.at("الصلبة،"), s.at("الصلبة،") + 0.5),
-                  target=(600, rock(600) + 20))
-        if i >= 5:
+        if i >= 6:
             yb = lerp(-300, 300, ease_io(seg(t, s.at("أو"), s.at("أو") + 1.4)))
             ctx.rectangle(1320 - 34, yb, 68, 640); ctx.set_source_rgb(*CONCRETE); ctx.fill()
             ctx.rectangle(1320 - 34, yb, 20, 640); ctx.set_source_rgb(*shade(CONCRETE, 1.08)); ctx.fill()
-            if i == 6:
-                a = ease(seg(tl, 0, 0.4))
-                for j in range(5):
-                    y = 560 + j * 70
-                    arrow(ctx, (1320 - 90, y + 30), (1320 - 44, y - 10), AMBER, 5, 16, a)
-                    arrow(ctx, (1320 + 90, y + 30), (1320 + 44, y - 10), AMBER, 5, 16, a)
-                label(ctx, "يتمسّك بالاحتكاك", "Friction pile", 1320, 200, seg(tl, 0.2, 0.6), target=(1320, 700))
-    elif i == 7:                                   # hammered
-        hits = (tl * 2.2)
+        if i == 7:
+            a = ease(seg(tl, 0, 0.4))
+            for j in range(5):
+                y = 560 + j * 70
+                arrow(ctx, (1320 - 90, y + 30), (1320 - 44, y - 10), AMBER, 5, 16, a)
+                arrow(ctx, (1320 + 90, y + 30), (1320 + 44, y - 10), AMBER, 5, 16, a)
+    elif i == 8:
+        hits = tl * 2.2
         ph = hits % 1.0
         sink = min(260, int(hits) * 30 + 30 * ease_out(seg(ph, 0, 0.25)))
         top = 240 + sink
         ctx.rectangle(CX - 34, top, 68, 640); ctx.set_source_rgb(*CONCRETE); ctx.fill()
-        hy = top - 120 - 120 * (1 - ease_in(seg(ph, 0, 0.25))) * (ph < 0.25) - 120 * ease_out(seg(ph, 0.25, 1)) * (ph >= 0.25)
+        lift = (1 - ease_in(seg(ph, 0, 0.25))) if ph < 0.25 else ease_out(seg(ph, 0.25, 1))
+        hy = top - 120 - 120 * lift
         ctx.rectangle(CX - 70, hy, 140, 110); ctx.set_source_rgb(*AMBER); ctx.fill()
         ctx.move_to(CX, hy); ctx.line_to(CX, -300); ctx.set_source_rgb(*RUBBER); ctx.set_line_width(5); ctx.stroke()
         if ph < 0.2:
             pulse_ring(ctx, (CX, top), ph / 0.2, r0=60, grow=120, col=WHITE, squash=0.35)
-    else:                                          # drilled, then lowered
+    else:
         hole = ease(seg(t, s.at("تنحفر"), s.at("أول،", end=True)))
         hb = 520 + 380 * hole
         ctx.rectangle(CX - 40, 520, 80, hb - 520); ctx.set_source_rgb(*shade(WATER_D, 0.9)); ctx.fill()
-        if i == 8:
+        if i == 9:
             ctx.rectangle(CX - 8, -300, 16, hb + 300 - 40); ctx.set_source_rgb(*STEEL); ctx.fill()
-            for k in range(8):                     # rotating auger flights
+            for k in range(8):
                 y = hb - 40 - k * 26
                 off = 30 * math.sin(t * 12 + k)
                 ctx.move_to(CX - off, y); ctx.line_to(CX + off, y - 14)
@@ -283,11 +276,16 @@ def piles_driven_drilled(ctx, t, d, s):
             yp = lerp(-200, hb - 600, ease_io(seg(tl, 0, dl * 0.8)))
             ctx.rectangle(CX - 34, yp, 68, 600); ctx.set_source_rgb(*CONCRETE); ctx.fill()
     ctx.restore()
+    if i == 5:
+        pulse_ring(ctx, P(600, rock(600) + 40), seg(tl % 1.4, 0, 1.4), r0=50, grow=60, squash=0.4)
+        label(ctx, "يرتكز على الصخر", "End-bearing pile", 1350, 260, seg(tl, 0.4, 0.9), target=P(600, rock(600) + 20))
     if i == 7:
-        label(ctx, "يندق بمطرقة", "Driven pile", 1450, 200, seg(tl, 0.2, 0.6))
+        label(ctx, "يتمسّك بالاحتكاك", "Friction pile", 560, 260, seg(tl, 0.2, 0.6), target=P(1300, 700))
     if i == 8:
-        label(ctx, "نحفر حفرة أول", "Bored hole", 1450, 200, seg(tl, 0.2, 0.6))
+        label(ctx, "يندق بمطرقة", "Driven pile", 1450, 200, seg(tl, 0.2, 0.6))
     if i == 9:
+        label(ctx, "نحفر حفرة أول", "Bored hole", 1450, 200, seg(tl, 0.2, 0.6))
+    if i == 10:
         label(ctx, "ونزّل الخازوق فيها", "Pile set in the hole", 1450, 200, seg(tl, 0.2, 0.6))
 
 
@@ -347,11 +345,13 @@ def cylinder_scale(ctx, t, d, s):
         chip(ctx, "تقريباً طول عمارة ١٢ دور", CX, 820, seg(tl, 1.4, 1.8), WHITE)
         return
     if i == 5:
-        pm = 40
-        L = 38 * pm
-        x0 = CX - L / 2
-        rrect(ctx, x0, 600, L, 3.5 * pm, 12); ctx.set_source_rgb(*CONCRETE); ctx.fill()
-        fact_card(ctx, "٣١٣ طن", "وزن الأسطوانة الواحدة (حدّها الأعلى)", CX, 330, seg(tl, 0, 0.5))
+        iso = Iso.centred(0, 0, 0, 0.55 + 0.05 * tl / dl)
+        shadow(ctx, *iso.p(0, 0, -60), 760, 160, 0.5)
+        tube(ctx, iso, (-760, 120, 0), (760, -120, 0), 170, CONCRETE)
+        for j in range(5):
+            x = 560 + j * 200
+            arrow(ctx, (x, 560), (x, 700), ORANGE, 8, 24, ease(seg(tl, 0.2 + 0.08 * j, 0.5 + 0.08 * j)))
+        fact_card(ctx, "٣١٣ طن", "وزن الأسطوانة الواحدة (حدّها الأعلى)", CX, 250, seg(tl, 0, 0.5))
         return
     # ~200 cars
     def one(c, x, y):
@@ -384,6 +384,11 @@ def barge_lowering(ctx, t, d, s):
             ctx.restore()
             chip(ctx, "حفر في قاع البحر", CX, 110, seg(tl, 0.1, 0.4))
             return
+        ctx.restore(); ctx.save(); cam(ctx, tip_x - 60, 520, 1.3)
+        ctx.rectangle(-100, -300, W + 200, surf + 300); ctx.set_source_rgb(*SKY_HZ); ctx.fill()
+        water_section(ctx, -100, W + 100, surf, 760, t, amp=4)
+        section_bed(ctx, -100, W + 100, sand=bed, mud=720, silt=820, rock=lambda x: 930)
+        ctx.rectangle(tip_x - 40, bed, 80, 300); ctx.set_source_rgb(*WATER_D); ctx.fill()
         yb = lerp(tip_y + 60, bed - 20, ease_io(seg(tl, 0, dl * 0.85)))       # cylinder top
         drop = (yb - tip_y) / BS - 10
         crane_barge(ctx, BX, surf, BS, boom=BOOM, hook_drop=max(10, drop), t=t)
@@ -421,10 +426,17 @@ PIERS = [-860, -560, -260, 60, 380, 700, 1000]
 def piers_profile(ctx, t, d, s):
     i, tl, dl = cut_at(t, s, ["طول", "تربة", "فطولها", "على", "يعني", "تحته،", "كل"])
     rock = lambda x: 870 + 120 * math.sin(x * 0.0042 + 0.6) + 50 * math.sin(x * 0.013)
-    pan = {0: 0, 1: 0, 2: 0, 3: -300 * ease_io(seg(tl, 0, dl)), 4: 0, 5: 0, 6: 0, 7: 0}.get(i, 0)
-    z = 0.8 if i in (0, 4, 6, 7) else 0.95
-    fy = 360 if i == 5 else 560
-    ctx.save(); cam(ctx, CX + 70 + pan, fy, z if i != 5 else 1.05)
+    u = ease_io(seg(tl, 0, dl))
+    C = [(CX + 70, 560, 0.8),                          # 0 wide
+         (CX + 200, 740, 1.3),                        # 1 pile lengths (close)
+         (CX - 350, 780, 1.6),                        # 2 the layers differ
+         (CX + 70 - 300 * u, 600, 0.95),              # 3 pan along the piers
+         (CX + 70, 620, 0.85),                        # 4 rock line
+         (CX + 70 - 200 * u, 250, 1.05) if tl < dl * 0.5 else (CX - 300, 200, 1.6),   # 5 above water only
+         (CX + 70, 560, 0.8),                         # 6 reveal below
+         (CX - 600 + 1200 * u, 820, 1.3)][i]          # 7 track along the pile tips
+    P = lambda x, y: cam_pt(*C, x, y)
+    ctx.save(); cam(ctx, *C)
     ctx.rectangle(-900, -600, W + 1800, 260 + 600); ctx.set_source_rgb(*SKY_HZ); ctx.fill()
     water_section(ctx, -900, W + 900, 260, 620, t)
     seabed_layers(ctx, -900, W + 900, [(wavy(600, 8), SAND, "sand"), (wavy(690, 20, phase=2), MUD, "mud"),
@@ -434,35 +446,26 @@ def piers_profile(ctx, t, d, s):
     deck_slab(ctx, 120, -900, W + 900)
     for j in range(5):
         car(ctx, -400 + j * 520 + (t * 70) % 520, 120, 0.7, CAR_COLS[j % 6])
-    if i == 5:                                     # only the part above water: everything looks the same
-        g = cairo.LinearGradient(0, 300, 0, 620)
-        g.add_color_stop_rgba(0, *WATER_D, 0.0); g.add_color_stop_rgba(0.35, *WATER_D, 0.97); g.add_color_stop_rgba(1, *WATER_D, 1)
-        ctx.rectangle(-900, 300, W + 1800, 1600); ctx.set_source(g); ctx.fill()
-    ctx.restore()
-
-    def sx(x):                                     # world x -> screen x for the current camera
-        zz = z if i != 5 else 1.05
-        return CX + (x - (CX + 70 + pan)) * zz
-
-    def sy(y):
-        zz = z if i != 5 else 1.05
-        return CY + (y - fy) * zz
-    if i == 1 or i == 3:
-        for k, px in enumerate(PIERS[1:6]):
-            x = CX + px
-            dim_line(ctx, (sx(x + 50), sy(610)), (sx(x + 50), sy(rock(x) + 30)), None, seg(tl, 0.1 + 0.15 * k, 0.6 + 0.15 * k), col=AMBER)
-        chip(ctx, "كل خازوق له طول مختلف", CX, 90, seg(tl, 0.1, 0.4))
-    if i == 2:
-        label(ctx, "تربة القاع تختلف", "Ground changes from place to place", CX, 120, seg(tl, 0.1, 0.5))
     if i == 4:
-        ctx.save(); cam(ctx, CX + 70, fy, z)
         n = 60
         ctx.move_to(-900, rock(-900))
         for k in range(1, n + 1):
             x = -900 + (W + 1800) * k / n
             ctx.line_to(x, rock(x))
-        ctx.restore()
-        ctx.set_source_rgba(*AMBER, ease(seg(tl, 0, 0.5))); ctx.set_line_width(8); ctx.stroke()
+        ctx.set_source_rgba(*AMBER, ease(seg(tl, 0, 0.5))); ctx.set_line_width(9); ctx.stroke()
+    if i == 5:
+        g = cairo.LinearGradient(0, 300, 0, 620)
+        g.add_color_stop_rgba(0, *WATER_D, 0.0); g.add_color_stop_rgba(0.35, *WATER_D, 0.97); g.add_color_stop_rgba(1, *WATER_D, 1)
+        ctx.rectangle(-900, 300, W + 1800, 1600); ctx.set_source(g); ctx.fill()
+    ctx.restore()
+    if i in (1, 3):
+        for k, px in enumerate(PIERS):
+            x = CX + px
+            dim_line(ctx, P(x + 50, 610), P(x + 50, rock(x) + 30), None, seg(tl, 0.1 + 0.12 * k, 0.5 + 0.12 * k))
+        chip(ctx, "كل خازوق له طول مختلف", CX, 90, seg(tl, 0.1, 0.4))
+    if i == 2:
+        label(ctx, "تربة القاع تختلف", "Ground changes from place to place", CX, 140, seg(tl, 0.1, 0.5))
+    if i == 4:
         label(ctx, "حسب الأرض اللي تحته", "Pile length follows the rock", CX, 120, seg(tl, 0.2, 0.6))
     if i == 5:
         chip(ctx, "فوق الموية: كلها نفس الشي", CX, 920, seg(tl, 0.1, 0.4), WHITE)
@@ -471,7 +474,7 @@ def piers_profile(ctx, t, d, s):
     if i == 7:
         for k, px in enumerate(PIERS):
             x = CX + px
-            ring(ctx, (sx(x), sy(rock(x) + 30)), 46, AMBER, ease(seg(tl, 0.15 * k, 0.15 * k + 0.3)), 5)
+            ring(ctx, P(x, rock(x) + 30), 56, AMBER, ease(seg(tl, 0.12 * k, 0.12 * k + 0.3)), 5)
 
 
 # ================================================================ sound
