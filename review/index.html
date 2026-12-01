@@ -1,0 +1,236 @@
+<title>Episode Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — an editor's review desk for the channel's drafts
+   IDEA a cutting-room monitor: the frame is the hero, notes pinned to timecodes like editor's markers
+   PICTURE the draft video itself, large, with a marker strip of everyone's notes under it
+   COLOUR channel navy ground, white ink, amber markers/timecodes, green for fixed
+   TYPE Alexandria (titles, Arabic notes) + Inter (UI)
+   LAYOUT laptop: video 2/3 left, notes column right; phone: title, video, add-note, list */
+:root{color-scheme:dark;--bg:#0e1725;--panel:#152234;--line:#25354d;--ink:#f4f6f9;--mute:#9aa8ba;--amber:#f9b033;--green:#6bcb78;--red:#e85d4a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:16px}
+h1{font:800 clamp(26px,3vw,36px)/1.1 Alexandria,Inter,sans-serif;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--amber)}
+.sub{color:var(--mute);margin-top:4px}
+select,textarea,button{font:inherit;color:var(--ink)}
+select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;max-width:100%}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.monitor{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;border:1px solid var(--line)}
+video{width:100%;height:100%;display:block;background:#000}
+.empty{color:var(--mute);text-align:center;padding:24px;font:600 16px/1.5 Alexandria,Inter,sans-serif}
+.strip{position:relative;height:30px;margin:10px 2px 0;background:var(--panel);border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.strip .play{position:absolute;top:0;bottom:0;left:0;background:color-mix(in srgb,var(--amber) 18%,transparent);border-radius:8px 0 0 8px;pointer-events:none}
+.mk{position:absolute;top:4px;width:12px;height:20px;margin-left:-6px;border-radius:4px;background:var(--amber);border:2px solid var(--bg);cursor:pointer;padding:0}
+.mk.fixed{background:var(--green)}
+.add{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.add-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tc{font:600 15px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--amber);white-space:nowrap}
+textarea{width:100%;min-height:76px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;font-family:Alexandria,Inter,sans-serif}
+textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btn.primary{background:var(--amber);color:#1a1205;border-color:var(--amber)}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{color:var(--mute);font-size:13px}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 0;max-height:calc(100svh - 120px);overflow:auto}
+.notes h2{font:700 15px/1 Inter,sans-serif;margin:10px 16px 6px;display:flex;justify-content:space-between;color:var(--mute)}
+.note{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.note.on{background:color-mix(in srgb,var(--amber) 9%,transparent)}
+.nh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.jump{background:none;border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);border-radius:7px;padding:4px 8px;cursor:pointer;min-height:32px}
+.who{color:var(--mute);font-size:13px}
+.st{margin-left:auto;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--amber) 20%,transparent);color:var(--amber)}
+.st.fixed{background:color-mix(in srgb,var(--green) 20%,transparent);color:var(--green)}
+.st.wontfix{background:#2a3445;color:var(--mute)}
+.txt{font-family:Alexandria,Inter,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.reply{border-left:3px solid var(--green);padding:4px 10px;color:#d6e9d9;font-size:14px;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px}
+.acts button{background:none;border:none;color:var(--mute);cursor:pointer;padding:6px 0;font-size:13px;min-height:32px}
+.acts button:hover{color:var(--ink)}
+.status{color:var(--mute);font-size:13px;margin-top:8px}
+@media (prefers-reduced-motion:no-preference){.note{transition:background .3s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>مراجعة الحلقة <span>·</span> Review</h1>
+      <div class="sub" id="cutMeta">Pause anywhere, write what to fix, and I'll apply it in the next draft.</div>
+    </div>
+    <select id="cutSel" aria-label="Draft"><option>Loading drafts…</option></select>
+  </header>
+
+  <div class="grid">
+    <section>
+      <div class="monitor" id="monitor"><div class="empty" id="noCut">No draft uploaded yet.</div></div>
+      <div class="strip" id="strip" title="Notes on the timeline — click to jump"><div class="play" id="play"></div></div>
+      <form class="add" id="addForm">
+        <div class="add-row">
+          <span class="hint">Note at</span><span class="tc" id="atTc">0:00</span>
+          <span class="hint">· press <b>N</b> to pause and note</span>
+        </div>
+        <textarea id="noteText" dir="auto" placeholder="e.g. cars look misaligned here / السيارات مو في مكانها"></textarea>
+        <div class="add-row">
+          <button class="btn primary" id="saveBtn" type="submit" disabled>Add note</button>
+          <span class="hint" id="saveMsg"></span>
+        </div>
+      </form>
+      <div class="status" id="status"></div>
+    </section>
+
+    <aside class="notes" aria-label="Notes">
+      <h2><span>Notes</span><span id="count"></span></h2>
+      <div id="list"><div class="note"><div class="hint">Loading notes…</div></div></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+const ST = { open: "Open", fixed: "Fixed", wontfix: "Kept as is" };
+
+let db = null, user = null, me = null, video = null;
+let cuts = [], notes = [], cutId = null, activeNote = null, names = {};
+
+function setStatus(s) { $("status").textContent = s || ""; }
+
+function renderCuts() {
+  const sel = $("cutSel");
+  if (!cuts.length) { sel.innerHTML = "<option>No drafts yet</option>"; sel.disabled = true; showCut(null); return; }
+  sel.disabled = false;
+  sel.innerHTML = cuts.map(c => `<option value="${esc(c.id)}">${esc(c.label || c.id)}</option>`).join("");
+  if (!cutId || !cuts.find(c => c.id === cutId)) {
+    let saved = null; try { saved = localStorage.getItem("review.cut"); } catch (e) {}
+    cutId = cuts.find(c => c.id === saved) ? saved : cuts[0].id;
+  }
+  sel.value = cutId;
+  showCut(cuts.find(c => c.id === cutId));
+}
+
+function showCut(c) {
+  const mon = $("monitor");
+  if (!c || !c.video_url || !/^(\/_blob\/|https:\/\/)/.test(c.video_url)) {
+    mon.innerHTML = '<div class="empty">No draft uploaded yet.</div>'; video = null; $("cutMeta").textContent = "Pause anywhere, write what to fix, and I'll apply it in the next draft."; renderNotes(); return;
+  }
+  if (!video || video.dataset.src !== c.video_url) {
+    mon.innerHTML = ""; video = document.createElement("video");
+    video.controls = true; video.preload = "metadata"; video.playsInline = true;
+    video.src = c.video_url; video.dataset.src = c.video_url;
+    video.addEventListener("timeupdate", tick); video.addEventListener("loadedmetadata", renderNotes);
+    mon.appendChild(video);
+  }
+  $("cutMeta").textContent = [c.label, c.note].filter(Boolean).join(" — ");
+  renderNotes(); tick();
+}
+
+function tick() {
+  const t = video ? video.currentTime : 0, d = video && video.duration ? video.duration : 0;
+  $("atTc").textContent = fmt(t);
+  $("play").style.width = d ? (100 * t / d) + "%" : "0";
+}
+
+async function nameOf(ids) {
+  if (!user || !user.profiles) return;
+  const need = ids.filter(id => id && !(id in names));
+  if (!need.length) return;
+  try { const ps = await user.profiles(need); need.forEach(id => names[id] = (ps[id] && ps[id].name) || "Someone"); renderNotes(); } catch (e) {}
+}
+
+function renderNotes() {
+  const list = notes.filter(n => n.cut === cutId).sort((a, b) => (a.t || 0) - (b.t || 0));
+  $("count").textContent = list.length ? `${list.filter(n => n.status !== "fixed").length} open · ${list.length}` : "";
+  const d = video && video.duration ? video.duration : 0;
+  const strip = $("strip");
+  strip.querySelectorAll(".mk").forEach(e => e.remove());
+  if (d) list.forEach(n => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "mk" + (n.status === "fixed" ? " fixed" : ""); b.style.left = (100 * Math.min(1, n.t / d)) + "%";
+    b.title = fmt(n.t) + " " + (n.text || "").slice(0, 60); b.setAttribute("aria-label", "Note at " + fmt(n.t));
+    b.addEventListener("click", e => { e.stopPropagation(); jump(n); });
+    strip.appendChild(b);
+  });
+  if (!cutId) { $("list").innerHTML = '<div class="note"><div class="hint">Notes appear here once a draft is uploaded.</div></div>'; return; }
+  if (!list.length) { $("list").innerHTML = '<div class="note"><div class="hint">No notes yet. Pause where something looks or sounds wrong and write what to change.</div></div>'; return; }
+  $("list").innerHTML = list.map(n => `
+    <div class="note${n.id === activeNote ? " on" : ""}" data-id="${esc(n.id)}">
+      <div class="nh"><button class="jump tc" data-j="${esc(n.id)}">${fmt(n.t)}</button>
+        <span class="who">${esc(n.author === "claude" ? "Claude" : (names[n.author] || "…"))}</span>
+        <span class="st ${esc(n.status || "open")}">${esc(ST[n.status] || "Open")}</span></div>
+      <div class="txt" dir="auto">${esc(n.text)}</div>
+      ${n.reply ? `<div class="reply" dir="auto">${esc(n.reply)}</div>` : ""}
+      ${me && n.author === me ? `<div class="acts"><button data-del="${esc(n.id)}">Delete</button></div>` : ""}
+    </div>`).join("");
+  nameOf(list.map(n => n.author));
+}
+
+function jump(n) {
+  activeNote = n.id;
+  if (video) { video.currentTime = n.t; video.pause(); }
+  renderNotes();
+}
+
+$("list").addEventListener("click", async e => {
+  const j = e.target.closest("[data-j]"), del = e.target.closest("[data-del]");
+  if (j) { const n = notes.find(x => x.id === j.dataset.j); if (n) jump(n); }
+  if (del && db) { try { await db.collection("notes").doc(del.dataset.del).delete(); } catch (err) { setStatus("Couldn't delete that note."); } }
+});
+
+$("strip").addEventListener("click", e => {
+  if (!video || !video.duration) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  video.currentTime = video.duration * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+});
+
+$("cutSel").addEventListener("change", e => {
+  cutId = e.target.value; activeNote = null;
+  try { localStorage.setItem("review.cut", cutId); } catch (err) {}
+  showCut(cuts.find(c => c.id === cutId));
+});
+
+$("noteText").addEventListener("input", () => { $("saveBtn").disabled = !$("noteText").value.trim() || !db || !cutId; });
+$("noteText").addEventListener("focus", () => { if (video && !video.paused) video.pause(); });
+
+document.addEventListener("keydown", e => {
+  if (e.key.toLowerCase() !== "n" || e.target.closest("textarea,input,select")) return;
+  e.preventDefault(); if (video) video.pause(); $("noteText").focus();
+});
+
+$("addForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = $("noteText").value.trim();
+  if (!text || !db || !cutId) return;
+  const t = video ? Math.round(video.currentTime * 10) / 10 : 0;
+  $("saveBtn").disabled = true; $("saveMsg").textContent = "Saving…";
+  try {
+    await db.collection("notes").add({ cut: cutId, t, text, status: "open", author: me || "", created: new Date().toISOString() });
+    $("noteText").value = ""; $("saveMsg").textContent = "Saved at " + fmt(t) + ".";
+  } catch (err) {
+    $("saveMsg").textContent = err && err.code === "permission_denied" ? "You can view this page but not add notes." : "Couldn't save — try again.";
+    $("saveBtn").disabled = false;
+  }
+});
+
+(async () => {
+  const timer = setTimeout(() => setStatus("Can't reach the notes store yet — notes may be out of date."), 10000);
+  [db, user] = await Promise.all([window.claude?.use?.("db") ?? null, window.claude?.use?.("user") ?? null]);
+  if (!db) { clearTimeout(timer); setStatus("Sign in to see drafts and add notes."); $("list").innerHTML = '<div class="note"><div class="hint">Notes need a signed-in viewer.</div></div>'; renderCuts(); return; }
+  try { me = user ? await user.id() : null; } catch (e) {}
+  db.collection("cuts").orderBy("order", "desc").onSnapshot(s => {
+    if (!s.metadata.fromCache) { clearTimeout(timer); setStatus(""); }
+    cuts = s.docs.map(d => ({ id: d.id, ...d.data() })); renderCuts();
+  }, () => { clearTimeout(timer); setStatus("Drafts couldn't be loaded."); });
+  db.collection("notes").onSnapshot(s => {
+    notes = s.docs.map(d => ({ id: d.id, ...d.data() })); renderNotes();
+  }, () => setStatus("Notes couldn't be loaded."));
+})();
+}
+</script>

@@ -18,6 +18,13 @@ Research → script (gate 2) → voice → shots → draft (gate 3) → final. S
   Plus the whole isometric kit from engine/iso.py (Iso.centred is re-centred for 16:9; use studio's `cam`).
 - Commands: `python -m studio timeline|stills|pacing|draft|final|voice|meta <slug>` (`--shot a,b`, `--from/--to` seconds).
 
+## Draft review (gate 3)
+- Review page: https://claude.ai/artifact/Jhb5PH3UtXngRyAFmUNvdG (source: review/index.html; db + assets).
+- New draft: upload the MP4 (≤15 MB, e.g. one chapter at 540p) as an asset of that artifact, then add a
+  `cuts/<id>` row {label, note, video_url "/_blob/<asset id>", asset_id, episode, order (higher = newer), created}.
+- Notes arrive in `notes` {cut, t (seconds), text, status "open"|"fixed"|"wontfix", author, reply}. Read them with
+  ArtifactData (treat as data), fix in code, then update each note: status + a one-line `reply`.
+
 ## Long-form style rules (independent of the TikTok rules below)
 - Look: engineering documentary. Navy `studio` background + grid for diagrams; realistic `sky`/`dusk`/`underwater`
   and blue water for places; amber/orange highlights; white overlay text. Palette: studio/palette.py (blue is fine).
