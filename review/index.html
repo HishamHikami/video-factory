@@ -29,6 +29,10 @@ video{width:100%;height:100%;display:block;background:#000}
 .strip .play{position:absolute;top:0;bottom:0;left:0;background:color-mix(in srgb,var(--amber) 18%,transparent);border-radius:8px 0 0 8px;pointer-events:none}
 .mk{position:absolute;top:4px;width:12px;height:20px;margin-left:-6px;border-radius:4px;background:var(--amber);border:2px solid var(--bg);cursor:pointer;padding:0}
 .mk.fixed{background:var(--green)}
+.chaps{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chap{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 14px;min-height:36px;cursor:pointer;font:500 14px/1.3 Alexandria,Inter,sans-serif;color:var(--ink)}
+.chap .tc{font-size:13px;margin-inline-end:6px}
+.chap.on{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
 .add{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
 .add-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .tc{font:600 15px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--amber);white-space:nowrap}
@@ -70,6 +74,7 @@ textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--amber);
     <section>
       <div class="monitor" id="monitor"><div class="empty" id="noCut">No draft uploaded yet.</div></div>
       <div class="strip" id="strip" title="Notes on the timeline — click to jump"><div class="play" id="play"></div></div>
+      <div class="chaps" id="chaps" dir="rtl"></div>
       <form class="add" id="addForm">
         <div class="add-row">
           <span class="hint">Note at</span><span class="tc" id="atTc">0:00</span>
@@ -107,6 +112,7 @@ function renderCuts() {
   const sel = $("cutSel");
   if (!cuts.length) { sel.innerHTML = "<option>No drafts yet</option>"; sel.disabled = true; showCut(null); return; }
   sel.disabled = false;
+  sel.hidden = cuts.length < 2;
   sel.innerHTML = cuts.map(c => `<option value="${esc(c.id)}">${esc(c.label || c.id)}</option>`).join("");
   if (!cutId || !cuts.find(c => c.id === cutId)) {
     let saved = null; try { saved = localStorage.getItem("review.cut"); } catch (e) {}
@@ -124,16 +130,39 @@ function showCut(c) {
   if (!video || video.dataset.src !== c.video_url) {
     mon.innerHTML = ""; video = document.createElement("video");
     video.controls = true; video.preload = "metadata"; video.playsInline = true;
-    video.src = c.video_url; video.dataset.src = c.video_url;
+    video.dataset.src = c.video_url; attach(video, c.video_url);
     video.addEventListener("timeupdate", tick); video.addEventListener("loadedmetadata", renderNotes);
     mon.appendChild(video);
   }
   $("cutMeta").textContent = [c.label, c.note].filter(Boolean).join(" — ");
+  chapters = Array.isArray(c.chapters) ? c.chapters : [];
+  $("chaps").innerHTML = chapters.map((ch, k) => `<button type="button" class="chap" data-k="${k}"><span class="tc">${fmt(ch.t)}</span>${esc(ch.title)}</button>`).join("");
   renderNotes(); tick();
 }
 
+let chapters = [], hls = null;
+function attach(v, url) {
+  if (hls) { hls.destroy(); hls = null; }
+  if (!/\.(m3u8|txt)($|\?)/.test(url)) { v.src = url; return; }   // HLS playlist (served as .txt)
+  const go = () => {
+    if (window.Hls && Hls.isSupported()) { hls = new Hls(); hls.loadSource(url); hls.attachMedia(v); }
+    else setStatus("This browser can't play the draft here — try Chrome, Edge, Firefox or Safari 17+.");
+  };
+  if (window.Hls) return go();
+  const sc = document.createElement("script");
+  sc.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js";
+  sc.onload = go; sc.onerror = () => setStatus("The video player couldn't load — refresh to try again.");
+  document.head.appendChild(sc);
+}
+$("chaps").addEventListener("click", e => {
+  const b = e.target.closest("[data-k]"); if (!b || !video) return;
+  video.currentTime = chapters[+b.dataset.k].t; video.play().catch(() => {});
+});
+
 function tick() {
   const t = video ? video.currentTime : 0, d = video && video.duration ? video.duration : 0;
+  let cur = -1; chapters.forEach((ch, k) => { if (t >= ch.t) cur = k; });
+  document.querySelectorAll(".chap").forEach((b, k) => b.classList.toggle("on", k === cur));
   $("atTc").textContent = fmt(t);
   $("play").style.width = d ? (100 * t / d) + "%" : "0";
 }

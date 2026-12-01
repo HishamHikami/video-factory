@@ -6,3 +6,4 @@ __pycache__/
 .env
 episodes/.current
 episodes/*/voice/voice.wav
+review/ep*/
