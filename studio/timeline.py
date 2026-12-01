@@ -159,6 +159,8 @@ class Episode:
             cur.append(p)
         if cur:
             self.shots.append(Shot(cur[0].shot, cur))
+        for s in self.shots:
+            s.ep = self
         for i, s in enumerate(self.shots):
             s.start = 0.0 if i == 0 else max(self.shots[i - 1].paras[-1].end + 0.05, s.paras[0].start - SHOT_LEAD)
         for i, s in enumerate(self.shots):

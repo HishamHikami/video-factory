@@ -70,6 +70,17 @@ def punch(ctx, tl, dur, amount=0.05, c=(CX, CY)):
     ctx.translate(*c); ctx.scale(z, z); ctx.translate(-c[0], -c[1])
 
 
+def replay(ctx, s, shot_id, t):
+    """Draw another shot of the same episode at its scene time t (recaps, callbacks)."""
+    for o in s.ep.shots:
+        if o.id == shot_id:
+            fn = SHOTS[shot_id]
+            t = t(o) if callable(t) else t
+            ctx.save(); background(ctx, getattr(fn, "bg", "studio")); fn(ctx, t, o.d, o); ctx.restore()
+            return o
+    raise KeyError(shot_id)
+
+
 def cam_pt(fx, fy, z, x, y):
     """Where scene point (x, y) lands on screen under cam(ctx, fx, fy, z) — for labels/targets
     drawn after ctx.restore()."""
