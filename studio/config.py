@@ -10,7 +10,7 @@ PRESETS = {
 }
 
 # narration timing (synthetic estimate until the real voice exists)
-WORDS_PER_SEC = 1.95            # measured ~117 wpm on the Arabic TTS voice
+WORDS_PER_SEC = 2.18           # measured on the channel voice (cold open: 96 words in 44 s)
 PARA_GAP = 0.35                 # silence between paragraphs of one chapter
 CHAPTER_GAP = 1.4               # breath + chapter card between chapters
 SHOT_LEAD = 0.20                # picture changes slightly before the words

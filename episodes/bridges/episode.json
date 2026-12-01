@@ -19,7 +19,8 @@
      "id": "c0p02",
      "text": "بس عمرك سألت نفسك: هالجسر واقف على إيش؟",
      "shot": "causeway_drive",
-     "note": "Flat illustration: a car driving the causeway at golden hour, sea on both sides. Camera tilts down and dives under the surface; the piers disappear into murky water."
+     "note": "Flat illustration: a car driving the causeway at golden hour, sea on both sides. Camera tilts down and dives under the surface; the piers disappear into murky water.",
+     "intent": "A 25 km road crosses open sea and its supports disappear into the water: what is holding it up?"
     },
     {
      "id": "c0p03",
@@ -30,13 +31,15 @@
      "id": "c0p04",
      "text": "طيب كيف تحط عمود في مكان ما تشوف قاعه؟ ولا تقدر تصبّ فيه خرسانة؟ والموية تتحرّك، والملح ياكل الحديد، والسفن رايحة جاية؟",
      "shot": "pier_cutaway",
-     "note": "Iso cutaway: one pier from deck down to the seabed, with \"?\" pulses at the seabed (a ring, not text)."
+     "note": "Iso cutaway: one pier from deck down to the seabed, with \"?\" pulses at the seabed (a ring, not text).",
+     "intent": "Under the water each pier stands on concrete piles in the seabed, and the sea fights back: concrete poured into water washes away, currents push, salt rusts steel, ships pass."
     },
     {
      "id": "c0p05",
      "text": "في هالحلقة بننزل تحت الجسور البحرية… من عمّال انشلّوا وهم يحفرون تحت النهر، لزلزال طوّل جسر متر كامل… لسفينة وحدة طيّحت جسر كامل.",
      "shot": "teasers",
-     "note": "Three fast teaser shots (~1.5 s each): a caisson chamber, two towers drifting apart, a ship's silhouette approaching a pier. Each cuts away before the outcome."
+     "note": "Three fast teaser shots (~1.5 s each): a caisson chamber, two towers drifting apart, a ship's silhouette approaching a pier. Each cuts away before the outcome.",
+     "intent": "Three stories are coming: men paralysed under a river, an earthquake that stretched a bridge, a ship that brought one down."
     },
     {
      "id": "c0p06",
@@ -60,7 +63,8 @@
      "id": "c1p02",
      "text": "لأن قاع البحر مو أرض صلبة زي ما تتخيّل. أول طبقة غالباً طين ورمل ناعم… لو حطّيت عليها عمود ثقيل، بيغوص فيها مثل ما تغوص رجلك في رمل الشاطئ وهو مبلول.",
      "shot": "seabed_layers",
-     "note": "Seabed cross-section: water → soft mud/sand → denser layers → rock. A heavy block placed on the mud slowly sinks and tilts."
+     "note": "Seabed cross-section: water → soft mud/sand → denser layers → rock. A heavy block placed on the mud slowly sinks and tilts.",
+     "intent": "The seabed is soft: a heavy block placed on it sinks and tilts, like a foot in wet sand."
     },
     {
      "id": "c1p03",
@@ -79,7 +83,8 @@
      "note": "Load arrows travel from deck, down the pier, through the mud, into the rock.",
      "labels": [
       "الأساسات · Foundations"
-     ]
+     ],
+     "intent": "The bridge's weight must travel down through water and soft layers to hard ground; that path is the foundation."
     },
     {
      "id": "c1p06",
@@ -88,7 +93,8 @@
      "note": "Sheet piles driven in a ring; pump; water level inside drops; a dry work floor appears.",
      "labels": [
       "السد المؤقت · Cofferdam"
-     ]
+     ],
+     "intent": "In shallow water a steel ring is driven in and pumped dry, making a dry work pit in the middle of the sea."
     },
     {
      "id": "c1p07",
@@ -107,7 +113,8 @@
      "id": "c1p09",
      "text": "فيه خوازيق تندق دق بمطرقة ضخمة… وفيه خوازيق تنحفر لها حفرة أول، وبعدين تنزل فيها.",
      "shot": "piles_driven_drilled",
-     "note": "Split screen: driven pile (hammer strokes, ground compacts) vs drilled hole + lowered pile."
+     "note": "Split screen: driven pile (hammer strokes, ground compacts) vs drilled hole + lowered pile.",
+     "intent": "In deeper water long piles reach hard ground or grip by friction, either hammered in or set into drilled holes; walls of a dry pit get harder as depth grows."
     },
     {
      "id": "c1p10",
@@ -116,18 +123,20 @@
     },
     {
      "id": "c1p11",
-     "text": "أغلب أعمدة الجسر واقفة على أسطوانات خرسانية جاهزة، مصبوبة على اليابسة. قطرها ثلاثة أمتار ونص، وطول الواحدة يوصل لثمانية وثلاثين متر، ووزنها يوصل لثلاثمية وثلطعش طن… تقريباً وزن مئتين سيارة.",
+     "text": "أغلب أعمدة الجسر واقفة على أسطوانات خرسانية جاهزة، مصبوبة على اليابسة. قطرها ثلاثة أمتار ونص، وطول الواحدة يوصل لثمانية وثلاثين متر، ووزنها يوصل لثلاثمية وثلاثة عشر طن… تقريباً وزن مئتين سيارة.",
      "shot": "cylinder_scale",
      "note": "A 3.5 m cylinder next to a person for scale; then a row of ~200 small cars stacking into the same \"weight\" (scale comparison).",
      "labels": [
       "٣٫٥ م · ٣٨ م · ٣١٣ طن"
-     ]
+     ],
+     "intent": "King Fahd's piles are huge precast cylinders: 3.5 m wide (next to a person), up to 38 m long, up to 313 t (about 200 cars)."
     },
     {
      "id": "c1p12",
-     "text": "المهندسين حفروا في قاع البحر، ونزّلوا هالأسطوانات في الحفر… وكل عمود في الجسر واقف على اثنين منها، والمسافة بين عمود والثاني حوالي خمسين متر.",
+     "text": "المهندسين حفروا في قاع البحر، ونزّلوا هالأسطوانات في الحفر… وأغلب الأعمدة واقفة على اثنين منها، والمسافة بين عمود والثاني حوالي خمسين متر.",
      "shot": "barge_lowering",
-     "note": "A crane barge lowers a cylinder into a pre-drilled hole; zoom out to a pier on two cylinders; pan along a row of piers 50 m apart."
+     "note": "A crane barge lowers a cylinder into a pre-drilled hole; zoom out to a pier on two cylinders; pan along a row of piers 50 m apart.",
+     "intent": "A crane barge lowers a cylinder into a pre-drilled hole; most piers stand on two of them, about 50 m apart."
     },
     {
      "id": "c1p13",
@@ -138,7 +147,8 @@
      "id": "c1p14",
      "text": "يعني الجسر اللي تشوفه فوق الموية مستقيم ومرتّب… تحته، كل عمود له قصة مختلفة مع الأرض.",
      "shot": "piers_profile",
-     "note": "Long cutaway of several piers: identical above the water, different pile depths below following an uneven rock line."
+     "note": "Long cutaway of several piers: identical above the water, different pile depths below following an uneven rock line.",
+     "intent": "Above water every pier looks identical; below, each pile goes to a different depth following the ground."
     }
    ]
   },
@@ -155,9 +165,10 @@
     },
     {
      "id": "c2p02",
-     "text": "نرجع لسنة ألف وثمانمية وسبعين، في نيويورك. كانوا يبنون جسر بروكلين، ويحتاجون أساسات لبرجين ضخمين في وسط النهر.",
+     "text": "نرجع لسنة ألف وثمانمية وسبعين، في نيويورك. كانوا يبنون جسر بروكلين، ويحتاجون أساسات لبرجين ضخمين واقفين داخل النهر.",
      "shot": "ny_map",
-     "note": "Map pin on New York, then a sepia-toned flat illustration of the river and the two tower sites (or a public-domain archival photo, subject to licence check)."
+     "note": "Map pin on New York, then a sepia-toned flat illustration of the river and the two tower sites (or a public-domain archival photo, subject to licence check).",
+     "intent": "New York, 1870: the Brooklyn Bridge's two towers had to stand inside the river, long before modern marine machines."
     },
     {
      "id": "c2p03",
@@ -168,16 +179,18 @@
      "id": "c2p04",
      "text": "تخيّل صندوق خشبي عملاق، مقلوب على وجهه. مثل لما تقلب كاسة وتدفّها في موية الحوض… تلاحظ إن الموية ما تعبّي الكاسة؟ لأن الهوا محبوس داخلها.",
      "shot": "glass_demo",
-     "note": "Simple demo: an inverted glass pushed into water, trapped air pocket visible."
+     "note": "Simple demo: an inverted glass pushed into water, trapped air pocket visible.",
+     "intent": "An upside-down glass pushed into water keeps an air pocket: the idea behind the caisson."
     },
     {
      "id": "c2p05",
-     "text": "نفس الفكرة: نزّلوا الصندوق لقاع النهر، وضخّوا داخله هوا مضغوط عشان يطرد الموية. وتحت، في غرفة مظلمة ورطبة، ينزل العمّال من فتحة فيها غرفة ضغط، ويحفرون الطين بأيديهم. وكل ما حفروا، نزل الصندوق أكثر… وفوقه يبنون البرج بالحجر، ووزنه يدفّه لتحت.",
+     "text": "نفس الفكرة: نزّلوا الصندوق لقاع النهر، وضخّوا داخله هوا مضغوط عشان يطرد الموية. وتحت، في غرفة مظلمة ورطبة، يشتغل العمّال ويحفرون الطين بأيديهم. وكل ما حفروا، نزل الصندوق أكثر… وفوقه يبنون البرج بالحجر، ووزنه يدفّه لتحت.",
      "shot": "caisson_cutaway",
      "note": "Cutaway: the caisson on the riverbed, air pumped in, the water line pushed out, tiny workers digging, the airlock shaft, the masonry tower growing on top as the caisson sinks.",
      "labels": [
       "القيسون الهوائي · Pneumatic Caisson"
-     ]
+     ],
+     "intent": "A giant upside-down timber box on the riverbed: compressed air pushes the water out, men dig inside, and the stone tower built on top pushes it down."
     },
     {
      "id": "c2p06",
@@ -191,19 +204,22 @@
      "id": "c2p07",
      "text": "والطلوع؟ نفس الطريق بالعكس: يدخل الغرفة، ويطلع منها الهوا شوي شوي لين يرجع الضغط طبيعي… وهنا بالضبط كان الخطر.",
      "shot": "airlock",
-     "note": "Cutaway of the access shaft: a worker enters the airlock, top door shuts, pressure gauge needle rises until it matches the chamber, bottom door opens; then the reverse on the way up, the needle falling (highlight it in orange)."
+     "note": "Cutaway of the access shaft: a worker enters the airlock, top door shuts, pressure gauge needle rises until it matches the chamber, bottom door opens; then the reverse on the way up, the needle falling (highlight it in orange).",
+     "intent": "Workers pass through a two-door chamber: pressure is raised to match before the lower door opens, and released on the way up, which is the dangerous moment."
     },
     {
      "id": "c2p08",
-     "text": "المشكلة؟ كل ما نزلت تحت الموية عشرة أمتار، زاد الضغط عليك بمقدار ضغط الجو كامل. والصندوق في جهة مانهاتن وصل لعمق حوالي أربعة وعشرين متر… يعني العمّال كانوا يشتغلون في هوا ضغطه أكثر من ثلاث أضعاف الضغط العادي.",
+     "text": "ليش؟ لأن كل ما نزلت تحت الموية عشرة أمتار، زاد الضغط عليك بمقدار ضغط الجو كامل. والصندوق في جهة مانهاتن وصل لعمق حوالي أربعة وعشرين متر… يعني العمّال كانوا يشتغلون في هوا ضغطه أكثر من ثلاث أضعاف الضغط العادي.",
      "shot": "depth_pressure",
-     "note": "A depth gauge on the side: every 10 m, one more \"atmosphere\" block stacks on the worker."
+     "note": "A depth gauge on the side: every 10 m, one more \"atmosphere\" block stacks on the worker.",
+     "intent": "Every 10 m of water adds one atmosphere; at about 24 m the men breathed air at more than three times normal pressure."
     },
     {
      "id": "c2p09",
      "text": "وتحت الضغط، جسمك يمتص غازات من الهوا… بالذات النيتروجين. وإذا طلعت بسرعة، هالغاز يتحوّل فقاعات في دمّك ومفاصلك… مثل لما تفتح علبة مشروب غازي فجأة.",
      "shot": "bubbles_bends",
-     "note": "A soda can opening with bubbles rushing; then the same bubbles inside a stylised blood vessel / knee joint (simple, non-graphic)."
+     "note": "A soda can opening with bubbles rushing; then the same bubbles inside a stylised blood vessel / knee joint (simple, non-graphic).",
+     "intent": "Gas absorbed under pressure forms bubbles in blood and joints if pressure drops too fast, like opening a shaken soda."
     },
     {
      "id": "c2p10",
@@ -215,13 +231,14 @@
     },
     {
      "id": "c2p11",
-     "text": "أكثر من مية عامل أصابهم. وحتى كبير المهندسين، واشنطن رولينغ، أصابه وعاش بقية عمره شبه مشلول… وصار يتابع بناء الجسر من شبّاك بيته، وزوجته إميلي تنقل تعليماته للموقع.",
+     "text": "أكثر من مية عامل أصابهم. وحتى كبير المهندسين، واشنطن روبلنغ، أصابه وعاش بقية عمره شبه مشلول… وصار يتابع بناء الجسر من شبّاك بيته، وزوجته إميلي تنقل تعليماته للموقع.",
      "shot": "roebling_window",
-     "note": "Silhouette at a window, looking out at the bridge rising; a second figure carrying notes to the site."
+     "note": "Silhouette at a window, looking out at the bridge rising; a second figure carrying notes to the site.",
+     "intent": "The human cost: more than 100 workers struck, the chief engineer left partly paralysed, directing the work from his window through his wife; lesson: come up slowly."
     },
     {
      "id": "c2p12",
-     "text": "والدرس اللي تعلّمه العالم من هالمأساة… إن الطلوع من الضغط لازم يكون بالتدريج. ونفس هالعلم اليوم يحمي الغوّاصين في كل مكان.",
+     "text": "والدرس اللي تعلّمه العالم من هالمآسي… إن الطلوع من الضغط لازم يكون بالتدريج. ونفس هالعلم اليوم يحمي الغوّاصين في كل مكان.",
      "shot": "roebling_window"
     }
    ]
@@ -244,7 +261,8 @@
      "note": "Map of Denmark → dry dock beside the sea, the caisson being built inside.",
      "labels": [
       "جسر الحزام العظيم · Great Belt East Bridge — 1998"
-     ]
+     ],
+     "intent": "The modern way: the foundation is built on land, inside a dry dock beside the sea (Great Belt, 1998)."
     },
     {
      "id": "c3p03",
@@ -255,13 +273,15 @@
      "id": "c3p04",
      "text": "ليش يطفو؟ لأنه مو مصمت. من داخل مقسّم لغرف فاضية فيها هوا… نفس الفكرة اللي تخلّي السفينة الحديد تطفو.",
      "shot": "caisson_float",
-     "note": "Dock gate opens, water floods in, the caisson rises; cutaway shows the hollow cells."
+     "note": "Dock gate opens, water floods in, the caisson rises; cutaway shows the hollow cells.",
+     "intent": "When the dock floods, the hollow-celled concrete foundation floats, the same reason a steel ship floats."
     },
     {
      "id": "c3p05",
      "text": "سحبوه بقوارب القطر لمكانه في البحر. وهناك، يدخّلون موية في الغرف بشكل محسوب… فيثقل، وينزل شوي شوي، لين يقعد على فرشة من الحجارة مجهّزة له في القاع.",
      "shot": "caisson_sink",
-     "note": "Tugs tow it out; cells flood one by one; it descends onto a levelled stone bed."
+     "note": "Tugs tow it out; cells flood one by one; it descends onto a levelled stone bed.",
+     "intent": "Tugs tow it into place; letting water into its cells makes it heavier so it sinks slowly onto a prepared stone bed."
     },
     {
      "id": "c3p06",
@@ -270,7 +290,8 @@
      "note": "Close-up: a target mark on the stone bed, the caisson edge landing inside a 20 cm ring.",
      "labels": [
       "± ٢٠ سم"
-     ]
+     ],
+     "intent": "A block the size of a building lands within 20 cm of its target."
     },
     {
      "id": "c3p07",
@@ -279,7 +300,8 @@
      "note": "The floating crane carrying a pier section across the strait.",
      "labels": [
       "جسر أوريسند · Øresund Bridge — 2000"
-     ]
+     ],
+     "intent": "Øresund: almost every piece was made on land; a floating crane lifted pieces of about 9,000 t into place."
     },
     {
      "id": "c3p08",
@@ -288,13 +310,15 @@
      "note": "The caisson footprint overlaid on a football pitch; then a stack of cars \"filling\" its weight.",
      "labels": [
       "جسر جناق قلعة ١٩١٥ · 1915 Çanakkale Bridge — 2022"
-     ]
+     ],
+     "intent": "Çanakkale's tower foundation: a footprint close to a football pitch, 54,800 t while floating (about 36,000 cars)."
     },
     {
      "id": "c3p09",
      "text": "وقبل ما ينزّلونه، قوّوا قاع البحر نفسه: دقّوا فيه مئات الأنابيب الحديد، قطر الواحد مترين ونص، عشان الأرض تتحمّل. وتغطيس الأساس الواحد أخذ حوالي ستة وثلاثين ساعة متواصلة.",
      "shot": "seabed_pipes",
-     "note": "Seabed bristling with steel pipes in a grid; then a time-lapse of the caisson sinking with a 36 h clock-hand sweep (no numbers on screen beyond the label)."
+     "note": "Seabed bristling with steel pipes in a grid; then a time-lapse of the caisson sinking with a 36 h clock-hand sweep (no numbers on screen beyond the label).",
+     "intent": "Before lowering it, the seabed was reinforced with hundreds of 2.5 m steel pipes; sinking one foundation took about 36 hours."
     },
     {
      "id": "c3p10",
@@ -303,7 +327,8 @@
      "note": "Map of Japan → iso tower foundation resting on bedrock ~60 m down, ships passing overhead.",
      "labels": [
       "جسر أكاشي كايكيو · Akashi Kaikyō Bridge — 1998"
-     ]
+     ],
+     "intent": "Akashi's towers stand on bedrock about 60 m below the surface, while ships keep passing overhead."
     },
     {
      "id": "c3p11",
@@ -312,7 +337,8 @@
      "note": "Barge and crane on the surface placing a caisson; below, a diver and a small ROV with lights inspecting the foundation edge.",
      "labels": [
       "روبوت غوص · ROV (remotely operated vehicle)"
-     ]
+     ],
+     "intent": "Nobody digs underwater by hand any more: the work is done from ships and cranes above, while divers and remote-controlled robots help and inspect."
     },
     {
      "id": "c3p12",
@@ -336,7 +362,8 @@
      "id": "c4p02",
      "text": "هنا يجي سؤال واحد يحدد شكل الجسر كله: كم المسافة بين العمودين؟",
      "shot": "gap_widen",
-     "note": "Two piers; the gap between them widens progressively as the narration goes on."
+     "note": "Two piers; the gap between them widens progressively as the narration goes on.",
+     "intent": "Once the piers stand, the distance between them decides what kind of bridge it must be."
     },
     {
      "id": "c4p03",
@@ -345,7 +372,8 @@
      "note": "Cross-section of a hollow box girder; the plank-on-two-bricks analogy morphs into it.",
      "labels": [
       "كمرة صندوقية · Box Girder"
-     ]
+     ],
+     "intent": "Short gaps need only a beam resting on two piers (a plank on two bricks); King Fahd uses hollow concrete box girders, light yet strong."
     },
     {
      "id": "c4p04",
@@ -354,13 +382,13 @@
      "note": "The navigation span with a ship passing underneath; clearance shown with a vertical double arrow.",
      "labels": [
       "١٥٠ م · ~٢٨ م"
-     ]
+     ],
+     "intent": "Ships must pass: one raised section spans 150 m between piers with about 28 m of clearance underneath."
     },
     {
      "id": "c4p05",
      "text": "وهذا الجزء انبنى بطريقة اسمها «الكابولي المتوازن». تبدأ من فوق العمود، وتركّب قطعة يمين… وقطعة يسار. قطعة يمين… وقطعة يسار. مثل الميزان. كل مرة توازن الحمل على الجهتين، لين يطول الذراعين من العمودين ويتقابلون في النص.",
      "shot": "balanced_cantilever",
-     "note": "Segments added alternately left/right from two piers; a balance-scale icon tilts and levels; the two arms meet mid-span.",
      "labels": [
       "الكابولي المتوازن · Balanced Cantilever"
      ]
@@ -368,7 +396,9 @@
     {
      "id": "c4p06",
      "text": "والحلو: ما تحتاج أي دعامة من تحت. البحر يبقى مفتوح طول البناء.",
-     "shot": "cable_stayed"
+     "shot": "balanced_cantilever",
+     "note": "Segments added alternately left/right from two piers; a balance-scale icon tilts and levels; the two arms meet mid-span; a ship passes under the open water below.",
+     "intent": "It is built by adding segments left and right in balance from each pier until the arms meet, with no support from below, so the sea stays open."
     },
     {
      "id": "c4p07",
@@ -382,7 +412,8 @@
      "note": "Fan of stays from a tower to the deck; force arrows: deck pulled up, tower pushed down.",
      "labels": [
       "جسر الكيابل المائلة · Cable-Stayed Bridge"
-     ]
+     ],
+     "intent": "Longer gaps need cables: straight stays hang the deck directly from tall towers; such spans now exceed 1 km."
     },
     {
      "id": "c4p09",
@@ -391,21 +422,23 @@
     },
     {
      "id": "c4p10",
-     "text": "هنا فيه كيبل رئيسي ضخم، يبدأ من الأرض في طرف، يركب فوق البرج الأول، ينحني فوق البحر، يركب البرج الثاني، وينزل للأرض في الطرف الثاني. ومنه تتدلّى كيابل عمودية تشيل الطريق.",
+     "text": "هنا فيه كيبلين رئيسيين ضخام، كل واحد منهم يبدأ من الأرض في طرف، يركب فوق البرج الأول، ينحني فوق البحر، يركب البرج الثاني، وينزل للأرض في الطرف الثاني. ومنهم تتدلّى كيابل عمودية تشيل الطريق.",
      "shot": "suspension_cable",
      "note": "The main cable drawn in one continuous stroke over both towers; hangers drop; the deck appears.",
      "labels": [
       "الجسر المعلّق · Suspension Bridge"
-     ]
+     ],
+     "intent": "For the longest gaps, two main cables drape over two towers and vertical hangers carry the deck."
     },
     {
      "id": "c4p11",
-     "text": "كل وزن الجسر يتحوّل لشدّ في هالكيبل… وهالشد لازم ينربط في شي. عشان كذا في الطرفين فيه كتل خرسانية عملاقة اسمها «المراسي»… في جسر البوابة الذهبية في أمريكا، الواحدة منها وزنها أكثر من خمسين ألف طن.",
+     "text": "كل وزن الجسر يتحوّل لشدّ في هالكيابل… وهالشد لازم ينربط في شي. عشان كذا في الطرفين فيه كتل خرسانية عملاقة اسمها «المراسي»… في جسر البوابة الذهبية في أمريكا، الواحدة منها وزنها أكثر من خمسين ألف طن.",
      "shot": "anchorage",
      "note": "Tension arrows running along the cable into a massive anchorage block.",
      "labels": [
       "المراسي · Anchorages"
-     ]
+     ],
+     "intent": "All the deck's weight becomes tension in the main cables, held at each end by giant concrete anchor blocks (over 50,000 t)."
     },
     {
      "id": "c4p12",
@@ -424,7 +457,8 @@
      "note": "A spinning wheel shuttles across; wires accumulate; a cross-section shows 61 hexagonal bundles compacted into one round cable.",
      "labels": [
       "٢٧٬٥٧٢ سلك"
-     ]
+     ],
+     "intent": "The main cables are spun on site wire by wire by a wheel shuttling across: 27,572 wires compacted into one cable about a metre thick."
     },
     {
      "id": "c4p15",
@@ -433,7 +467,8 @@
      "note": "The two towers on the seabed; a ground-shake effect; one tower slides ~1 m (exaggerated, with an arrow); the span value updates on a label.",
      "labels": [
       "١٬٩٩١ م"
-     ]
+     ],
+     "intent": "The 1995 Kobe earthquake moved Akashi's unfinished towers about 1 m apart; the finished span became 1,991 m."
     },
     {
      "id": "c4p16",
@@ -442,7 +477,8 @@
      "note": "The two record bridges side by side to scale.",
      "labels": [
       "٢٬٠٢٣ م"
-     ]
+     ],
+     "intent": "Çanakkale broke the record with 2,023 m, a number chosen for the Republic's centenary; both bridges shown to scale."
     }
    ]
   },
@@ -467,13 +503,14 @@
     },
     {
      "id": "c5p03",
-     "text": "وبعد حوالي أربعة شهور، في يوم ريحه مو قوية — حوالي أربعة وستين كيلو بالساعة — الجسر بدأ يلتوي. جنب يطلع وجنب ينزل… والالتواء يكبر ويكبر… لين انقطع وطاح في النهر.",
+     "text": "وبعد حوالي أربعة شهور، في يوم ريحه مو قوية — حوالي أربعة وستين كيلو بالساعة — الجسر بدأ يلتوي. جنب يطلع وجنب ينزل… والالتواء يكبر ويكبر… لين انقطع وطاح في الموية.",
      "shot": "tacoma_twist",
-     "note": "Iso model of a thin, flat deck twisting with increasing amplitude (stylised, our own animation, not archival footage)."
+     "note": "Iso model of a thin, flat deck twisting with increasing amplitude (stylised, our own animation, not archival footage).",
+     "intent": "Three enemies: wind, salt, ships. Tacoma Narrows (1940) twisted in a moderate wind until it tore apart."
     },
     {
      "id": "c5p04",
-     "text": "كثير من الكتب تقول السبب «الرنين»… إن الريح هزّته على ترددّه بالضبط، مثل ما تدف أحد على المرجيحة. بس هذا التفسير مو دقيق.",
+     "text": "كثير من الكتب تقول السبب «الرنين»… إن الريح هزّته على تردّده بالضبط، مثل ما تدفّ أحد على المرجيحة. بس هذا التفسير مو دقيق.",
      "shot": "flutter_loop"
     },
     {
@@ -483,13 +520,15 @@
      "note": "Airflow lines over the deck section; the twist changes the flow, which pushes the twist further (a feedback loop drawn as a circular arrow).",
      "labels": [
       "الرفرفة · Aeroelastic Flutter"
-     ]
+     ],
+     "intent": "Not simple resonance but flutter: the twist changes the airflow, which drives more twist, a self-feeding loop."
     },
     {
      "id": "c5p06",
-     "text": "ومن يومها، صار أي جسر كبير يتجرّب نموذج منه في نفق رياح قبل ما ينبني.",
+     "text": "ومن يومها، صارت الجسور الكبيرة تتجرّب نماذجها في نفق رياح قبل ما تنبني.",
      "shot": "wind_tunnel",
-     "note": "A deck-section model in a wind tunnel with smoke lines."
+     "note": "A deck-section model in a wind tunnel with smoke lines.",
+     "intent": "Since then, big bridges are tested as scale models in wind tunnels before they are built."
     },
     {
      "id": "c5p07",
@@ -500,13 +539,15 @@
      "id": "c5p08",
      "text": "الخرسانة من داخلها فيها حديد تسليح، وهو اللي يعطيها قوتها. بس موية البحر فيها ملح، والكلوريد اللي فيه يتسلّل شوي شوي داخل الخرسانة لين يوصل للحديد… ويبدأ الصدأ.",
      "shot": "chloride_rebar",
-     "note": "Cutaway of concrete with rebar; chloride dots creep inward from the surface; the rebar turns rusty."
+     "note": "Cutaway of concrete with rebar; chloride dots creep inward from the surface; the rebar turns rusty.",
+     "intent": "Salt (chloride) slowly seeps through the concrete until it reaches the steel inside, and rust begins."
     },
     {
      "id": "c5p09",
      "text": "والصدأ مشكلته إنه ينتفخ. ياخذ مكان أكبر من الحديد الأصلي، فيكسر الخرسانة من داخلها.",
      "shot": "rust_spall",
-     "note": "The rust layer expands; cracks propagate to the surface; a chunk spalls off."
+     "note": "The rust layer expands; cracks propagate to the surface; a chunk spalls off.",
+     "intent": "Rust takes more space than steel, so it swells and cracks the concrete from inside."
     },
     {
      "id": "c5p10",
@@ -517,7 +558,8 @@
      "id": "c5p11",
      "text": "عشان كذا الجسور البحرية في الخليج تنصمّم بخرسانة أكثف، فيها مواد تقلّل دخول الملح، وأحياناً حديد مقاوم للصدأ… وتنراقب وتنصان طول عمرها.",
      "shot": "dense_concrete",
-     "note": "Two concrete samples side by side: normal vs dense; chloride dots stop early in the dense one."
+     "note": "Two concrete samples side by side: normal vs dense; chloride dots stop early in the dense one.",
+     "intent": "The Gulf's salt, heat and humidity make it extra harsh; denser concrete stops salt earlier, and bridges are monitored all their life."
     },
     {
      "id": "c5p12",
@@ -536,13 +578,15 @@
      "note": "Top-down map view: the ship's track drifting off the channel toward a pier (abstract, no collapse imagery, no people).",
      "labels": [
       "جسر فرانسيس سكوت كي · Francis Scott Key Bridge — 2024"
-     ]
+     ],
+     "intent": "A container ship of about 100,000 t that loses power cannot be stopped by a pier: Baltimore, 2024."
     },
     {
      "id": "c5p15",
      "text": "التحقيق الرسمي الأمريكي وصل لنتيجة صادمة: السبب المباشر سلك كهربائي مرخي داخل السفينة. بس الجسر نفسه… كانت حماية أعمدته ضعيفة. واحتمال انهياره من صدمة سفينة كان تقريباً ثلاثين ضعف الحد المقبول… وما أحد قيّم هالخطر قبلها.",
      "shot": "risk_bars",
-     "note": "A simple bar: \"acceptable risk\" vs a bar ~30× taller."
+     "note": "A simple bar: \"acceptable risk\" vs a bar ~30× taller.",
+     "intent": "Investigators found a loose wire caused the blackout, but the bridge's protection was weak: collapse risk about 30× the acceptable level, never assessed."
     },
     {
      "id": "c5p16",
@@ -559,7 +603,8 @@
      "note": "Iso: a pier ringed by protective cylinders; a ship model drifts in, hits a dolphin, and stops short of the pier.",
      "labels": [
       "الدلافين · Dolphins"
-     ]
+     ],
+     "intent": "Protection works: islands or 'dolphin' cylinders around piers take the hit before the pier (lesson from 1980, used at Øresund)."
     },
     {
      "id": "c5p18",
@@ -578,19 +623,22 @@
      "id": "c6p01",
      "text": "نرجع لجسرنا. جسر الملك فهد صار له قرابة أربعين سنة… واقف على أسطوانات خرسانية مغروسة في قاع الخليج، تحت ضغط الموية، والملح، والحرارة، وملايين السيارات.",
      "shot": "causeway_return",
-     "note": "Back to the cold-open framing: the causeway at golden hour, camera under the water rising past the piers."
+     "note": "Back to the cold-open framing: the causeway at golden hour, camera under the water rising past the piers.",
+     "intent": "Back on the King Fahd Causeway: about 40 years standing on piles in the Gulf against water, salt, heat and traffic."
     },
     {
      "id": "c6p02",
      "text": "وكل شي تكلّمنا عنه موجود فيه: أساسات نزلت لين لقت الأرض اللي تشيلها، وكمرات خرسانية مجوّفة، وجزء مرتفع انبنى بالميزان فوق ممر السفن.",
      "shot": "recap",
-     "note": "Quick recap montage of chapters 1, 4 and 5 visuals, each lasting one beat."
+     "note": "Quick recap montage of chapters 1, 4 and 5 visuals, each lasting one beat.",
+     "intent": "The whole idea in three images: foundations down to firm ground, hollow girders, the balanced span over the shipping lane."
     },
     {
      "id": "c6p03",
      "text": "والقصة ما خلصت. فيه خطط لجسر ثاني بين السعودية والبحرين، اسمه «جسر الملك حمد»، فيه طريق وسكة قطار… وللحين في مرحلة التخطيط.",
      "shot": "gulf_map",
-     "note": "Gulf map: the existing causeway in solid line, the planned one dashed."
+     "note": "Gulf map: the existing causeway in solid line, the planned one dashed.",
+     "intent": "A second Saudi–Bahrain crossing with road and railway is planned next to the existing one."
     },
     {
      "id": "c6p04",
@@ -599,19 +647,21 @@
     },
     {
      "id": "c6p05",
-     "text": "بس لو انبنى… تخيّل حجم التحديات: موية أعمق بكثير من الخليج، وشعاب مرجانية، وممر بحري مهم للمنطقة كلها.",
+     "text": "بس لو انبنى… تخيّل حجم التحديات: ممر بحري عمقه يتعدّى مئتين وخمسين متر، وشعاب مرجانية، وسفن رايحة جاية للمنطقة كلها.",
      "shot": "redsea_map",
-     "note": "Red Sea map: dashed proposed line across the Strait of Tiran, with coral-reef texture."
+     "note": "Red Sea map: dashed proposed line across the Strait of Tiran, with coral-reef texture.",
+     "intent": "A proposed bridge to Egypt at Tiran would face a channel more than 250 m deep, coral reefs and busy shipping."
     },
     {
      "id": "c6p06",
      "text": "المرة الجاية لما تمر على الجسر، وتشوف البحر يمينك ويسارك… تذكّر إن أهم جزء في الجسر، هو الجزء اللي ما تشوفه.",
      "shot": "final_rise",
-     "note": "Final shot: camera rises from the seabed, past the cylinders, up the pier, to the cars driving at sunset."
+     "note": "Final shot: camera rises from the seabed, past the cylinders, up the pier, to the cars driving at sunset.",
+     "intent": "The most important part of a bridge is the part you never see: the camera rises from the piles to the traffic above."
     },
     {
      "id": "c6p07",
-     "text": "تابعنا… عشان تعرف الهندسة اللي ورا الأشياء اللي تشوفها كل يوم.",
+     "text": "اشترك في القناة… عشان تعرف الهندسة اللي ورا الأشياء اللي تشوفها كل يوم.",
      "shot": "final_rise"
     }
    ]
