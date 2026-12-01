@@ -98,6 +98,14 @@
 🏷️ القيسون الهوائي · Pneumatic Caisson
 🎬 Cutaway: the caisson on the riverbed, air pumped in, the water line pushed out, tiny workers digging, the airlock shaft, the masonry tower growing on top as the caisson sinks.
 
+طيب كيف ينزل العامل لتحت أصلاً؟ فيه أنبوب طويل يوصل من فوق لسقف الصندوق، وفيه غرفة حديد صغيرة لها بابين… اسمها «غرفة معادلة الضغط». يدخل العامل، ويتسكّر الباب وراه… وبعدين ينضخ فيها هوا مضغوط، لين يصير ضغطها نفس ضغط الصندوق اللي تحت. ساعتها بس ينفتح الباب الثاني، وينزل للشغل.
+
+🏷️ غرفة معادلة الضغط · Airlock
+
+والطلوع؟ نفس الطريق بالعكس: يدخل الغرفة، ويطلع منها الهوا شوي شوي لين يرجع الضغط طبيعي… وهنا بالضبط كان الخطر.
+
+🎬 Cutaway of the access shaft: a worker enters the airlock, top door shuts, pressure gauge needle rises until it matches the chamber, bottom door opens; then the reverse on the way up, the needle falling (highlight it in orange).
+
 المشكلة؟ كل ما نزلت تحت الموية عشرة أمتار، زاد الضغط عليك بمقدار ضغط الجو كامل. والصندوق في جهة مانهاتن وصل لعمق حوالي أربعة وعشرين متر… يعني العمّال كانوا يشتغلون في هوا ضغطه أكثر من ثلاث أضعاف الضغط العادي.
 
 🎬 A depth gauge on the side: every 10 m, one more "atmosphere" block stacks on the worker.
@@ -159,6 +167,12 @@
 وفي اليابان، جسر «أكاشي كايكيو»… أبراجه واقفة على صخر على عمق حوالي ستين متر تحت سطح الموية، في مضيق من أزحم الممرات البحرية… والسفن ما وقفت تمر طول فترة البناء.
 
 🏷️ جسر أكاشي كايكيو · Akashi Kaikyō Bridge — 1998
+🎬 Map of Japan → iso tower foundation resting on bedrock ~60 m down, ships passing overhead.
+
+ولاحظ شي: في كل هالطرق، ما أحد نزل يحفر تحت الموية بيده. الحفر والتغطيس والتركيب كله يصير من فوق، من سفن ورافعات. واللي ينزلون تحت؟ غوّاصين، وروبوتات غوص يتحكمون فيها من فوق… يساعدون في التركيب، ويفحصون الشغل.
+
+🏷️ روبوت غوص · ROV (remotely operated vehicle)
+🎬 Barge and crane on the surface placing a caisson; below, a diver and a small ROV with lights inspecting the foundation edge.
 
 فالقاعدة الحديثة صارت: اشتغل على اليابسة قد ما تقدر… والبحر خلّه للتركيب بس.
 
@@ -337,6 +351,8 @@
 | Manhattan caisson ~78 ft (~24 m) | structuremag.org; geoinstitute.org | Absolute pressure ≈ 3.4 atm, "more than three times" |
 | ~1 atm per 10 m of water; nitrogen bubbles on fast ascent | Standard physics / medicine | |
 | >100 workers affected; Roebling partly paralysed; watched from his window; Emily relayed instructions | History.com; Engineers Ireland | |
+| Brooklyn access: tube to the caisson roof with a small iron airlock; air pumped in to equalise before the lower door opens; leaving = depressurising | Wikipedia (Caisson); DAN Alert Diver "Caissons, compressed-air work"; History.com | General caisson practice; no Brooklyn-specific timing claimed |
+| Modern foundations placed from the surface (barges/cranes); divers and ROVs assist and inspect | Golden Gate "Working under water"; ASNT (sonar/ROV + diver inspection); Wikipedia (Underwater construction) | "يساعدون ويفحصون" (assist + inspect), not "do all the work" |
 | Great Belt 1998; caissons built in dry dock, towed, sunk on stone bed, 200 mm tolerance | wf-ib.de; Wikipedia; Hochtief | Hollow-cell flotation and ballasting = general caisson method |
 | Øresund 2000; all but pylons prefabricated; Svanen ≈ 9,000 t | Ingenia; Skanska; Roads & Bridges | 8,700 vs 9,600 t → "about nine thousand" |
 | Çanakkale 2022; caisson 74 × 83.3 m; 54,800 t; 165/203 steel pipes of 2.5 m; ~36 h to submerge | ENR 52535; Structurae paper | Pitch comparison ≈ 6,160 vs ~7,100 m² ("close to") |

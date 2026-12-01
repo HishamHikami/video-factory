@@ -181,18 +181,32 @@
     },
     {
      "id": "c2p06",
+     "text": "طيب كيف ينزل العامل لتحت أصلاً؟ فيه أنبوب طويل يوصل من فوق لسقف الصندوق، وفيه غرفة حديد صغيرة لها بابين… اسمها «غرفة معادلة الضغط». يدخل العامل، ويتسكّر الباب وراه… وبعدين ينضخ فيها هوا مضغوط، لين يصير ضغطها نفس ضغط الصندوق اللي تحت. ساعتها بس ينفتح الباب الثاني، وينزل للشغل.",
+     "shot": "airlock",
+     "labels": [
+      "غرفة معادلة الضغط · Airlock"
+     ]
+    },
+    {
+     "id": "c2p07",
+     "text": "والطلوع؟ نفس الطريق بالعكس: يدخل الغرفة، ويطلع منها الهوا شوي شوي لين يرجع الضغط طبيعي… وهنا بالضبط كان الخطر.",
+     "shot": "airlock",
+     "note": "Cutaway of the access shaft: a worker enters the airlock, top door shuts, pressure gauge needle rises until it matches the chamber, bottom door opens; then the reverse on the way up, the needle falling (highlight it in orange)."
+    },
+    {
+     "id": "c2p08",
      "text": "المشكلة؟ كل ما نزلت تحت الموية عشرة أمتار، زاد الضغط عليك بمقدار ضغط الجو كامل. والصندوق في جهة مانهاتن وصل لعمق حوالي أربعة وعشرين متر… يعني العمّال كانوا يشتغلون في هوا ضغطه أكثر من ثلاث أضعاف الضغط العادي.",
      "shot": "depth_pressure",
      "note": "A depth gauge on the side: every 10 m, one more \"atmosphere\" block stacks on the worker."
     },
     {
-     "id": "c2p07",
+     "id": "c2p09",
      "text": "وتحت الضغط، جسمك يمتص غازات من الهوا… بالذات النيتروجين. وإذا طلعت بسرعة، هالغاز يتحوّل فقاعات في دمّك ومفاصلك… مثل لما تفتح علبة مشروب غازي فجأة.",
      "shot": "bubbles_bends",
      "note": "A soda can opening with bubbles rushing; then the same bubbles inside a stylised blood vessel / knee joint (simple, non-graphic)."
     },
     {
-     "id": "c2p08",
+     "id": "c2p10",
      "text": "العمّال صاروا يطلعون من الشغل وهم يتلوّون من ألم المفاصل… بعضهم انشل، وبعضهم مات. سمّوه «مرض القيسون»… واليوم نعرفه باسم «مرض تخفيف الضغط».",
      "shot": "roebling_window",
      "labels": [
@@ -200,13 +214,13 @@
      ]
     },
     {
-     "id": "c2p09",
+     "id": "c2p11",
      "text": "أكثر من مية عامل أصابهم. وحتى كبير المهندسين، واشنطن رولينغ، أصابه وعاش بقية عمره شبه مشلول… وصار يتابع بناء الجسر من شبّاك بيته، وزوجته إميلي تنقل تعليماته للموقع.",
      "shot": "roebling_window",
      "note": "Silhouette at a window, looking out at the bridge rising; a second figure carrying notes to the site."
     },
     {
-     "id": "c2p10",
+     "id": "c2p12",
      "text": "والدرس اللي تعلّمه العالم من هالمأساة… إن الطلوع من الضغط لازم يكون بالتدريج. ونفس هالعلم اليوم يحمي الغوّاصين في كل مكان.",
      "shot": "roebling_window"
     }
@@ -285,15 +299,25 @@
     {
      "id": "c3p10",
      "text": "وفي اليابان، جسر «أكاشي كايكيو»… أبراجه واقفة على صخر على عمق حوالي ستين متر تحت سطح الموية، في مضيق من أزحم الممرات البحرية… والسفن ما وقفت تمر طول فترة البناء.",
-     "shot": "seabed_pipes",
+     "shot": "akashi_bedrock",
+     "note": "Map of Japan → iso tower foundation resting on bedrock ~60 m down, ships passing overhead.",
      "labels": [
       "جسر أكاشي كايكيو · Akashi Kaikyō Bridge — 1998"
      ]
     },
     {
      "id": "c3p11",
+     "text": "ولاحظ شي: في كل هالطرق، ما أحد نزل يحفر تحت الموية بيده. الحفر والتغطيس والتركيب كله يصير من فوق، من سفن ورافعات. واللي ينزلون تحت؟ غوّاصين، وروبوتات غوص يتحكمون فيها من فوق… يساعدون في التركيب، ويفحصون الشغل.",
+     "shot": "divers_rov",
+     "note": "Barge and crane on the surface placing a caisson; below, a diver and a small ROV with lights inspecting the foundation edge.",
+     "labels": [
+      "روبوت غوص · ROV (remotely operated vehicle)"
+     ]
+    },
+    {
+     "id": "c3p12",
      "text": "فالقاعدة الحديثة صارت: اشتغل على اليابسة قد ما تقدر… والبحر خلّه للتركيب بس.",
-     "shot": "seabed_pipes"
+     "shot": "divers_rov"
     }
    ]
   },
