@@ -317,6 +317,8 @@ def car(ctx, x, y, s=1.0, col=None, facing=1, glass=(0.55, 0.72, 0.85)):
 
 
 def person(ctx, x, y, h=170, col=WHITE, alpha=1.0):
+    if h < 1 or alpha <= 0:
+        return
     s = h / 170
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
     ctx.set_source_rgba(*col, alpha)

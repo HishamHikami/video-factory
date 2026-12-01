@@ -118,7 +118,10 @@ def pacing(ep, t0=0.0, t1=None, fps=4, max_gap=3.5, pix=0.12, level=45):
         gt = t0 + i / fps
         render_frame(ep, gt, surf, sc, False)
         a = np.ndarray((sh, sw, 4), np.uint8, surf.get_data())[..., :3].astype(np.int16).copy()
-        if key is None or (np.abs(a - key).max(-1) > level).mean() > pix:
+        if key is not None:
+            diff = np.abs(a - key).max(-1)
+        # a change = a broad shift (cut / camera move) OR a strong local one (a new headline, card or object)
+        if key is None or (diff > level).mean() > pix or (diff > 100).mean() > 0.04:
             events.append(gt); key = a
     gaps = [(a, b) for a, b in zip(events, events[1:] + [t1]) if b - a > max_gap]
     return events, gaps

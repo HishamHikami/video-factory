@@ -468,7 +468,7 @@ def piers_profile(ctx, t, d, s):
     if i == 4:
         label(ctx, "حسب الأرض اللي تحته", "Pile length follows the rock", CX, 120, seg(tl, 0.2, 0.6))
     if i == 5:
-        chip(ctx, "فوق الموية: كلها نفس الشي", CX, 920, seg(tl, 0.1, 0.4), WHITE)
+        chip(ctx, "فوق الموية: كلها نفس الشي", CX, 860, seg(tl, 0.1, 0.4), WHITE)
     if i == 6:
         headline(ctx, "تحته… كل عمود له قصة", seg(tl, 0.1, 0.5), y=180, size=80)
     if i == 7:
