@@ -20,7 +20,7 @@ from .config import W, H, PRESETS
 from .timeline import Episode
 from .components import background, chapter_card, subtitle_line
 from .text import draw_text
-from .palette import INK, SAND_D, TERRA, is_blueish
+from .palette import WHITE, MUTED, AMBER, PANEL
 from engine.iso import ease, seg, shade
 from engine import sfx as sfxmod
 
@@ -50,12 +50,12 @@ def load(folder, timing="auto"):
 
 def placeholder(ctx, t, d, s):
     """Stand-in for shots not built yet: shows the id and the shot brief (dev only)."""
-    background(ctx, "sand")
-    ctx.set_source_rgba(*INK, 0.06); ctx.rectangle(160, 160, W - 320, H - 320); ctx.fill()
-    draw_text(ctx, s.id, W / 2, 330, 64, TERRA, 800)
+    background(ctx, "dark")
+    ctx.set_source_rgba(*PANEL, 0.8); ctx.rectangle(160, 160, W - 320, H - 320); ctx.fill()
+    draw_text(ctx, s.id, W / 2, 330, 64, AMBER, 800)
     note = s.paras[-1].note or ""
     for i in range(0, min(len(note), 360), 90):
-        draw_text(ctx, note[i:i + 90], W / 2, 450 + (i // 90) * 50, 30, shade(INK, 1.6), 500)
+        draw_text(ctx, note[i:i + 90], W / 2, 450 + (i // 90) * 50, 30, MUTED, 500)
 
 
 # ------------------------------------------------------------------ frames
@@ -64,7 +64,7 @@ def _shot_layer(ctx, ep, i, gt):
     fn = ep.shot_fns.get(s.id, placeholder)
     ctx.save()
     if fn is not placeholder:
-        background(ctx, getattr(fn, "bg", "sand"))
+        background(ctx, getattr(fn, "bg", "studio"))
     fn(ctx, gt - s.start, s.d, s)
     ctx.restore()
 
@@ -100,6 +100,25 @@ def render_frame(ep, gt, surf, scale=1.0, subs=False):
     return surf
 
 
+def pacing(ep, t0=0.0, t1=None, fps=4, max_gap=3.5, pix=0.12, level=45):
+    """Measure how often the picture changes: a 'change' is when >pix of the pixels differ by more than
+    `level` from the last key frame (cuts, new overlays, big camera moves). Returns (events, gaps)."""
+    t1 = ep.total if t1 is None else t1
+    sc = 1 / 8
+    sw, sh = _size(sc)
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, sw, sh)
+    key, events = None, []
+    n = int((t1 - t0) * fps)
+    for i in range(n):
+        gt = t0 + i / fps
+        render_frame(ep, gt, surf, sc, False)
+        a = np.ndarray((sh, sw, 4), np.uint8, surf.get_data())[..., :3].astype(np.int16).copy()
+        if key is None or (np.abs(a - key).max(-1) > level).mean() > pix:
+            events.append(gt); key = a
+    gaps = [(a, b) for a, b in zip(events, events[1:] + [t1]) if b - a > max_gap]
+    return events, gaps
+
+
 def _size(scale):
     return int(round(W * scale)) // 2 * 2, int(round(H * scale)) // 2 * 2
 
@@ -120,9 +139,7 @@ def stills(ep, preset="draft", fracs=(0.15, 0.5, 0.85), only=None, subs=True):
             render_frame(ep, gt, surf, P["scale"], subs)
             p = os.path.join(d, f"{i:02d}_{s.id}_{int(fr * 100):02d}.png")
             surf.write_to_png(p); paths.append(p)
-            a = np.ndarray((sh, sw, 4), np.uint8, surf.get_data())
-            b, g, r = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
-            report[os.path.basename(p)] = {"t": round(gt, 2), "blue_px": int(((b > r + 12) & (b > g + 12)).sum())}
+            report[os.path.basename(p)] = {"t": round(gt, 2), "shot": s.id}
     if paths:
         cols = 3
         tw, th = 480, 270

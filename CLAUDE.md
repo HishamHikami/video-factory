@@ -9,21 +9,25 @@ Research → script (gate 2) → voice → shots → draft (gate 3) → final. S
 - `episodes/<slug>/episode.json`: chapters → paragraphs (text, `shot` id, `note`, `labels`).
   Consecutive paragraphs with the same shot id form one continuous shot. Generated from the approved
   script in `docs/episodes/<nn>-<slug>/script.md`.
-- `episodes/<slug>/shots.py`: `from studio import *`, then `@shot("id", transition="fade"|"cut", bg="sand"|"sky"|"underwater"|"dark")`
+- `episodes/<slug>/shots.py`: `from studio import *`, then `@shot("id", transition="fade"|"cut", bg="studio"|"dark"|"sky"|"dusk"|"underwater")`
   `def fn(ctx, t, d, s)`. `s.at("كلمة")` = scene time the word is spoken; `s.p(i)` = paragraph i (start, end).
   Sound: `@shot_sfx("id") def fn(track, s)` with global times `s.start + ...`. Unbuilt shots render as placeholders.
-- Components (studio/components.py): `background`, `label(ar, en, x, y, k, target=)`, `big_number`, `chapter_card`
+- Components (studio/components.py): `background`, `vignette`, overlays `headline` `fact_card` `place_tag` `label` `chip`, `big_number`, `chapter_card`
   (automatic), `water_section`, `seabed_layers` + `wavy`, `bubbles`, `car`, `person`, `ship`, `crane_barge`,
   `bar_compare`, `icon_grid`, `GeoMap(box, rect)` with `.draw/.pin/.line` + `lerp_box` (Natural Earth data in assets/geo).
   Plus the whole isometric kit from engine/iso.py (Iso.centred is re-centred for 16:9; use studio's `cam`).
-- Commands: `python -m studio timeline|stills|draft|final|voice|meta <slug>` (`--shot a,b`, `--from/--to` seconds).
+- Commands: `python -m studio timeline|stills|pacing|draft|final|voice|meta <slug>` (`--shot a,b`, `--from/--to` seconds).
 
-## Long-form style rules
-- Warm isometric/flat identity (palette in studio/palette.py). **No blue**: water is the dusty sea-green `SEA`.
-- On-screen text only via `label()` (Arabic term + English term underneath), `big_number()` and chapter cards.
-  No logos, no paragraphs of text, no titles inside shots.
-- The focal object stays centred; keep important content above y≈960 (draft subtitles live at the bottom).
-- Audio: narration + synthesized SFX/ambience only. **No music.**
+## Long-form style rules (independent of the TikTok rules below)
+- Look: engineering documentary. Navy `studio` background + grid for diagrams; realistic `sky`/`dusk`/`underwater`
+  and blue water for places; amber/orange highlights; white overlay text. Palette: studio/palette.py (blue is fine).
+- **Pacing: a new composition at least every ~3 s** (cut, new angle, camera move, overlay). Build edit lists on
+  spoken words with `cut_at(t, s, [words])`; keep the camera alive inside a segment (`punch`, pans).
+  Check with `python -m studio pacing <slug>` — no stretch may stay static longer than 3.5 s.
+- Text overlays where they help: `headline` (key question/phrase), `fact_card` (number + caption), `place_tag`
+  (place · year), `label` (Arabic term + English term), `chip`. Short phrases only — never paragraphs.
+- The focal object stays centred; keep content above y≈960 (draft subtitles live at the bottom).
+- Audio: narration + synthesized SFX/ambience only. No music.
 - Every fact on screen must match the episode's fact-check table. Disasters: no gore, no victims shown.
 
 ---

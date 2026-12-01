@@ -33,7 +33,7 @@ SHOTS = {}
 SFX = {}
 
 
-def shot(name, transition="fade", bg="sand"):
+def shot(name, transition="fade", bg="studio"):
     """Register a shot function  fn(ctx, t, d, s)  under an id used in episode.json."""
     def deco(fn):
         fn.shot_id, fn.transition, fn.bg = name, transition, bg
@@ -48,3 +48,18 @@ def shot_sfx(name):
         SFX[name] = fn
         return fn
     return deco
+
+
+def cut_at(t, s, words, lead=0.15):
+    """Edit list by spoken words: segment 0 starts at 0, segment i at the word words[i-1] (minus `lead`).
+    Returns (index, time into segment, segment length). One composition per segment = pacing."""
+    times = [0.0] + [max(0.0, s.at(w) - lead) for w in words]
+    i = max(j for j, x in enumerate(times) if x <= t)
+    end = next((x for x in times[i + 1:] if x > times[i]), s.d)
+    return i, t - times[i], end - times[i]
+
+
+def punch(ctx, tl, dur, amount=0.05, c=(CX, CY)):
+    """Constant slow push-in across a segment (keeps every frame alive between cuts)."""
+    z = 1 + amount * min(1.0, tl / max(dur, 0.01))
+    ctx.translate(*c); ctx.scale(z, z); ctx.translate(-c[0], -c[1])

@@ -20,7 +20,7 @@ from studio import render  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["timeline", "stills", "draft", "final", "voice", "meta"])
+    ap.add_argument("cmd", choices=["timeline", "stills", "draft", "final", "voice", "meta", "pacing"])
     ap.add_argument("slug")
     ap.add_argument("--shot"); ap.add_argument("--final", action="store_true"); ap.add_argument("--fracs")
     ap.add_argument("--from", dest="t0", type=float, default=0.0); ap.add_argument("--to", dest="t1", type=float)
@@ -38,16 +38,22 @@ def main():
     elif a.cmd == "stills":
         fr = tuple(float(x) for x in a.fracs.split(",")) if a.fracs else (0.15, 0.5, 0.85)
         paths, rep = render.stills(ep, "final" if a.final else "draft", fr, a.shot.split(",") if a.shot else None)
-        bad = {k: v for k, v in rep.items() if v["blue_px"] > 500}
         print(f"{len(paths)} stills -> {os.path.join(ep.dir, 'out', 'stills')} (contact.png)")
-        if bad:
-            print("BLUE pixels in:", ", ".join(bad))
     elif a.cmd in ("draft", "final"):
         v = render.render_video(ep, a.cmd, workers=a.workers, t0=a.t0, t1=a.t1)
         au = render.build_audio(ep, a.t0, a.t1)
         out = render.mux(ep, v, au, a.cmd)
         render.export_meta(ep)
         print(f"-> {out}")
+    elif a.cmd == "pacing":
+        t1 = a.t1 if a.t1 is not None else ep.total
+        ev, gaps = render.pacing(ep, a.t0, t1)
+        span = t1 - a.t0
+        print(f"{len(ev)} visual changes in {span:.0f}s  (avg every {span / max(1, len(ev)):.1f}s)")
+        for g0, g1 in gaps:
+            s = ep.shots[ep.shot_at(g0)]
+            print(f"  STATIC {g1 - g0:4.1f}s  at {g0:7.1f}s  shot {s.id}")
+        print("pacing OK" if not gaps else f"{len(gaps)} gaps longer than 3.5 s")
     elif a.cmd == "voice":
         from studio import voice
         voice.generate(ep, a.force)

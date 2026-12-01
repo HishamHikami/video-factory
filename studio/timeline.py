@@ -52,6 +52,35 @@ class Shot:
             return default if default is not None else 0.0
         return (hits[nth][2] if end else hits[nth][1]) - self.start
 
+    def beats(self, every=3.0):
+        """Beat starts (scene-relative), about every `every` seconds, snapped to word starts and
+        preferring the first word of a new sentence/clause. Use one composition change per beat."""
+        key = round(every, 3)
+        if getattr(self, "_beats", {}).get(key) is None:
+            ws = self.words
+            cand = [(w[1] - self.start, i > 0 and ws[i - 1][0].endswith(PUNCT)) for i, w in enumerate(ws)]
+            out = [0.0]
+            while True:
+                lo, hi, target = out[-1] + every * 0.75, out[-1] + every * 1.3, out[-1] + every
+                c = [(t, p) for t, p in cand if lo <= t <= hi and t < self.d - 1.0]
+                if c:
+                    pun = [x for x in c if x[1]]
+                    pick = min(pun or c, key=lambda x: abs(x[0] - target))[0]
+                elif target < self.d - 1.2:
+                    pick = target
+                else:
+                    break
+                out.append(pick)
+            self._beats = getattr(self, "_beats", {}); self._beats[key] = out
+        return self._beats[key]
+
+    def beat(self, t, every=3.0):
+        """(index, time into this beat, beat length) for scene time t."""
+        b = self.beats(every)
+        i = max(0, sum(1 for x in b if x <= t) - 1)
+        end = b[i + 1] if i + 1 < len(b) else self.d
+        return i, t - b[i], end - b[i]
+
     def p(self, i):
         """(start, end) of the shot's i-th paragraph, scene-relative."""
         q = self.paras[i]

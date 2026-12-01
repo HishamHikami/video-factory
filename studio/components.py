@@ -1,7 +1,14 @@
-"""Reusable long-form visual components (16:9, design space 1920x1080).
+"""Reusable long-form components (design space 1920x1080).
 
-Everything takes an appear/progress factor `k` (0..1) where it makes sense, so shots can
-animate elements in and out without bookkeeping. All colours come from studio.palette.
+Look: engineering documentary. Dark navy studio + grid for diagrams, realistic sky/water for places,
+amber/orange highlights, white overlay text. Every animated element takes k (0..1).
+
+Overlays (use where they help understanding or retention, never paragraphs of text):
+  headline(...)    big kinetic word(s) centre screen        e.g. «ما تشوف قاعه؟»
+  fact_card(...)   big number + caption                     e.g. «٣١٣ طن» / «وزن الأسطوانة الواحدة»
+  place_tag(...)   lower-left place/date caption             e.g. «نيويورك · ١٨٧٠»
+  label(...)       Arabic term + English term with leader    e.g. «الأساسات / Foundations»
+  chip(...)        small amber tag
 """
 import json
 import math
@@ -11,10 +18,12 @@ import random
 import cairo
 import numpy as np
 
-from engine.iso import (clamp, ease, ease_out, seg, lerp, shade, mix, rrect, poly, np_to_surface)
+from engine.iso import clamp, ease, ease_out, ease_back, seg, lerp, shade, mix, rrect, poly, np_to_surface
 from .config import W, H, CX, CY
-from .palette import (BG, BG2, INK, CREAM, TERRA, OLIVE, OLIVE_D, BRASS, BROWN, STEEL, RUBBER, SAND_D,
-                      SEA, SEA_D, SEA_L, MUD, SILT, ROCK, SAND, CONCRETE, ASPHALT, SKY, SKY2)
+from .palette import (NAVY, NAVY2, PANEL, GRID, WHITE, MUTED, INK, AMBER, ORANGE, CYAN, RED,
+                      WATER, WATER_D, WATER_L, FOAM, SKY_TOP, SKY_HZ, DUSK_TOP, DUSK_MID, DUSK_HZ, SUN,
+                      CONCRETE, CONCRETE_D, STEEL, STEEL_D, RUBBER, SAND, MUD, SILT, ROCK, LAND, LAND_HL, CAR_COLS,
+                      TIMBER)
 from .text import draw_text, measure
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,143 +32,221 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _bg_cache = {}
 
 
-def _radial_bg(c_out, c_in, cx=CX, cy=CY - 40, rx=1300, ry=900, seed=1):
+def _noise(seed, amp=1.2):
+    return np.random.default_rng(seed).normal(0, amp, (H, W, 1))
+
+
+def _radial(c_out, c_in, seed, cx=CX, cy=CY - 60, rx=1250, ry=850, grid=False):
     yy, xx = np.mgrid[0:H, 0:W]
     d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
-    k = np.clip(1 - d, 0, 1) ** 1.4
+    k = np.clip(1 - d, 0, 1) ** 1.3
     c = np.array(c_out)[None, None, :] * (1 - k[..., None]) + np.array(c_in)[None, None, :] * k[..., None]
-    c = c * 255 + np.random.default_rng(seed).normal(0, 1.2, (H, W, 1))
+    c = c * 255 + _noise(seed)
+    if grid:
+        g = np.zeros((H, W))
+        g[::60, :] = 1; g[:, ::60] = 1
+        g[::300, :] = 2.2; g[:, ::300] = 2.2
+        c += (np.array(GRID) * 255 - c) * (g * 0.035 * (0.4 + 0.6 * k))[..., None]
     c = np.clip(c, 0, 255).astype(np.uint8)
     return np_to_surface(np.dstack([c, np.full((H, W), 255, np.uint8)]))
 
 
-def _vertical_bg(stops, seed=2):
-    """stops: [(y_frac, colour), ...] top -> bottom."""
+def _vertical(stops, seed):
     ys = np.linspace(0, 1, H)
-    cols = np.zeros((H, 3))
-    for ch in range(3):
-        cols[:, ch] = np.interp(ys, [s[0] for s in stops], [s[1][ch] for s in stops])
-    c = np.repeat(cols[:, None, :], W, axis=1) * 255 + np.random.default_rng(seed).normal(0, 1.0, (H, W, 1))
+    cols = np.stack([np.interp(ys, [s[0] for s in stops], [s[1][ch] for s in stops]) for ch in range(3)], -1)
+    c = np.repeat(cols[:, None, :], W, axis=1) * 255 + _noise(seed, 1.0)
     c = np.clip(c, 0, 255).astype(np.uint8)
     return np_to_surface(np.dstack([c, np.full((H, W), 255, np.uint8)]))
 
 
-def background(ctx, kind="sand"):
-    """'sand' (default studio look), 'underwater', 'sky', 'dark'."""
+def background(ctx, kind="studio"):
+    """'studio' (navy + grid, default for diagrams), 'dark' (navy, no grid), 'sky' (day),
+    'dusk' (golden hour), 'underwater'."""
     if kind not in _bg_cache:
-        if kind == "sand":
-            _bg_cache[kind] = _radial_bg(BG, BG2)
-        elif kind == "underwater":
-            _bg_cache[kind] = _vertical_bg([(0, shade(SEA, 1.08)), (0.55, SEA), (1, SEA_D)])
-        elif kind == "sky":
-            _bg_cache[kind] = _vertical_bg([(0, SKY), (0.7, SKY2), (1, shade(SKY2, 0.92))])
-        elif kind == "dark":
-            _bg_cache[kind] = _radial_bg(shade(INK, 0.9), shade(INK, 1.5))
-        else:
-            raise ValueError(kind)
+        _bg_cache[kind] = {
+            "studio": lambda: _radial(NAVY, NAVY2, 1, grid=True),
+            "dark": lambda: _radial(shade(NAVY, 0.8), NAVY, 2),
+            "sky": lambda: _vertical([(0, SKY_TOP), (0.75, SKY_HZ), (1, SKY_HZ)], 3),
+            "dusk": lambda: _vertical([(0, DUSK_TOP), (0.45, DUSK_MID), (0.62, DUSK_HZ), (1, DUSK_HZ)], 4),
+            "underwater": lambda: _vertical([(0, shade(WATER, 1.1)), (0.5, WATER), (1, WATER_D)], 5),
+        }[kind]()
     ctx.set_source_surface(_bg_cache[kind], 0, 0); ctx.paint()
 
 
-# ================================================================== text components
-def label(ctx, ar, en=None, x=CX, y=CY, k=1.0, size=44, anchor="c", target=None, accent=TERRA):
-    """Cream pill with an Arabic term (bold) and optional small English term underneath.
-    target=(tx, ty) draws a thin leader line + dot to the thing being named."""
+def vignette(ctx, a=0.35):
+    g = cairo.RadialGradient(CX, CY, 500, CX, CY, 1250)
+    g.add_color_stop_rgba(0, 0, 0, 0, 0); g.add_color_stop_rgba(1, 0, 0, 0, a)
+    ctx.rectangle(0, 0, W, H); ctx.set_source(g); ctx.fill()
+
+
+# ================================================================== text overlays
+def _pill(ctx, x0, y0, w, h, r, a, accent=AMBER, light=False):
+    rrect(ctx, x0 + 4, y0 + 6, w, h, r); ctx.set_source_rgba(0, 0, 0, 0.25 * a); ctx.fill()
+    rrect(ctx, x0, y0, w, h, r)
+    ctx.set_source_rgba(*((0.97, 0.97, 0.97) if light else PANEL), 0.90 * a); ctx.fill()
+    if accent:
+        ctx.rectangle(x0, y0 + 12, 6, h - 24); ctx.set_source_rgba(*accent, a); ctx.fill()
+
+
+def label(ctx, ar, en=None, x=CX, y=CY, k=1.0, size=42, anchor="c", target=None, accent=AMBER):
+    """Term label: Arabic (bold, white) + optional English term (muted) on a dark pill.
+    target=(tx, ty) adds a leader line + dot to the thing named."""
     if k <= 0:
         return
     a = ease(k)
     wa, ha = measure(ar, size)
-    we, he = measure(en, int(size * 0.6), 500) if en else (0, 0)
-    pw = max(wa, we) + 56
-    ph = ha + (he + 10 if en else 0) + 34
+    es = int(size * 0.6)
+    we, he = measure(en, es, 500) if en else (0, 0)
+    pw, ph = max(wa, we) + 56, ha + (he + 10 if en else 0) + 32
     x0 = x - pw / 2 if anchor == "c" else (x if anchor == "l" else x - pw)
     y0 = y - ph / 2 + (1 - a) * 14
     if target:
         tx, ty = target
-        sx = min(max(tx, x0 + 20), x0 + pw - 20)
+        sx = min(max(tx, x0 + 24), x0 + pw - 24)
         sy = y0 + ph if ty > y0 + ph else y0
-        ctx.set_source_rgba(*INK, 0.55 * a); ctx.set_line_width(2.5)
+        ctx.set_source_rgba(*WHITE, 0.7 * a); ctx.set_line_width(2.5)
         ctx.move_to(sx, sy); ctx.line_to(tx, ty); ctx.stroke()
-        ctx.arc(tx, ty, 7, 0, 2 * math.pi); ctx.set_source_rgba(*accent, a); ctx.fill()
-    ctx.save()
-    rrect(ctx, x0 + 3, y0 + 5, pw, ph, 22); ctx.set_source_rgba(*INK, 0.10 * a); ctx.fill()
-    rrect(ctx, x0, y0, pw, ph, 22); ctx.set_source_rgba(*CREAM, 0.95 * a); ctx.fill()
-    ctx.rectangle(x0, y0 + 14, 6, ph - 28); ctx.set_source_rgba(*accent, a); ctx.fill()
-    ctx.restore()
-    cy_ar = y0 + 17 + ha / 2
-    draw_text(ctx, ar, x0 + pw / 2, cy_ar, size, INK, 700, "c", a)
+        ctx.arc(tx, ty, 9 * a, 0, 2 * math.pi); ctx.set_source_rgba(*accent, a); ctx.fill()
+        ctx.arc(tx, ty, 18 * a, 0, 2 * math.pi); ctx.set_source_rgba(*accent, 0.25 * a); ctx.fill()
+    _pill(ctx, x0, y0, pw, ph, 18, a, accent)
+    cy_ar = y0 + 16 + ha / 2
+    draw_text(ctx, ar, x0 + pw / 2, cy_ar, size, WHITE, 700, "c", a)
     if en:
-        draw_text(ctx, en, x0 + pw / 2, cy_ar + ha / 2 + 10 + he / 2, int(size * 0.6), shade(INK, 1.9), 500, "c", a)
+        draw_text(ctx, en, x0 + pw / 2, cy_ar + ha / 2 + 10 + he / 2, es, MUTED, 500, "c", a)
 
 
-def big_number(ctx, s, x, y, k=1.0, size=120, color=TERRA, sub=None):
-    """Large headline number (e.g. '٣١٣ طن') with optional small caption under it."""
+def headline(ctx, text, k=1.0, y=CY, size=110, color=WHITE, accent=AMBER, sub=None, out=0.0):
+    """Kinetic headline: pops in with a slight overshoot, amber underline sweeps; `out` 0..1 fades it."""
+    if k <= 0 or out >= 1:
+        return
+    a = ease(k) * (1 - ease(out))
+    sc = 0.86 + 0.14 * ease_back(clamp(k))
+    ctx.save(); ctx.translate(CX, y); ctx.scale(sc, sc)
+    w, h = measure(text, size, 800)
+    # soft dark backing so it reads on any background
+    g = cairo.RadialGradient(0, 0, 0, 0, 0, w * 0.75 + 80)
+    g.add_color_stop_rgba(0, 0, 0, 0, 0.22 * a); g.add_color_stop_rgba(1, 0, 0, 0, 0)
+    ctx.arc(0, 0, w * 0.75 + 80, 0, 2 * math.pi); ctx.set_source(g); ctx.fill()
+    draw_text(ctx, text, 4, 5, size, (0, 0, 0), 800, "c", 0.35 * a)        # crisp drop shadow
+    draw_text(ctx, text, 0, 0, size, color, 800, "c", a)
+    u = ease_out(seg(k, 0.35, 1.0))
+    ctx.rectangle(w / 2 - w * u, h / 2 + 18, w * u, 10); ctx.set_source_rgba(*accent, a); ctx.fill()
+    if sub:
+        draw_text(ctx, sub, 0, h / 2 + 70, int(size * 0.36), MUTED, 600, "c", a)
+    ctx.restore()
+
+
+def fact_card(ctx, big, caption, x=CX, y=CY, k=1.0, size=120, color=AMBER, out=0.0):
+    """Big number + one-line caption on a dark card."""
+    if k <= 0 or out >= 1:
+        return
+    a = ease(k) * (1 - ease(out))
+    wb, hb = measure(big, size, 800)
+    wc, hc = measure(caption, int(size * 0.32), 600)
+    pw, ph = max(wb, wc) + 100, hb + hc + 80
+    y0 = y - ph / 2 + (1 - ease_out(k)) * 30
+    _pill(ctx, x - pw / 2, y0, pw, ph, 26, a, None)
+    ctx.rectangle(x - pw / 2 + 40, y0 + ph - 14, (pw - 80) * ease_out(seg(k, 0.3, 1)), 5)
+    ctx.set_source_rgba(*color, a); ctx.fill()
+    draw_text(ctx, big, x, y0 + 30 + hb / 2, size, color, 800, "c", a)
+    draw_text(ctx, caption, x, y0 + 44 + hb + hc / 2, int(size * 0.32), WHITE, 600, "c", a)
+
+
+def place_tag(ctx, place, when=None, k=1.0, x=96, y=H - 210):
+    """Lower-left location/date caption (documentary style)."""
+    if k <= 0:
+        return
+    a = ease(k)
+    s = place + (f"  –  {when}" if when else "")
+    w, h = measure(s, 44, 700)
+    ctx.rectangle(x, y - 40, 8, 80 * a); ctx.set_source_rgba(*AMBER, a); ctx.fill()
+    ctx.save(); ctx.rectangle(x + 8, y - 60, (w + 60) * ease_out(k), 120); ctx.clip()
+    rrect(ctx, x + 8, y - 36, w + 48, 72, 8); ctx.set_source_rgba(*PANEL, 0.85 * a); ctx.fill()
+    draw_text(ctx, s, x + 32, y, 44, WHITE, 700, "l", a)
+    ctx.restore()
+
+
+def chip(ctx, text, x, y, k=1.0, col=AMBER, size=32):
+    if k <= 0:
+        return
+    a = ease(k)
+    w, h = measure(text, size, 700)
+    rrect(ctx, x - w / 2 - 22, y - h / 2 - 12, w + 44, h + 24, (h + 24) / 2)
+    ctx.set_source_rgba(*col, 0.95 * a); ctx.fill()
+    draw_text(ctx, text, x, y, size, INK, 700, "c", a)
+
+
+def big_number(ctx, s, x, y, k=1.0, size=120, color=AMBER, sub=None):
     if k <= 0:
         return
     a = ease(k)
     draw_text(ctx, s, x, y + (1 - a) * 20, size, color, 800, "c", a)
     if sub:
-        draw_text(ctx, sub, x, y + size * 0.72 + (1 - a) * 20, int(size * 0.32), INK, 600, "c", a)
+        draw_text(ctx, sub, x, y + size * 0.72 + (1 - a) * 20, int(size * 0.32), WHITE, 600, "c", a)
 
 
 def chapter_card(ctx, num, title_ar, title_en=None, k=1.0):
-    """Lower-left chapter title. k: 0..1 in, then call with 1-k to animate out."""
+    """Top-left chapter title (drawn automatically by the renderer)."""
     if k <= 0:
         return
     a = ease(k)
-    x, y = 110, 70
-    ctx.set_source_rgba(*TERRA, a); ctx.rectangle(x, y, 10, 150 * a); ctx.fill()
-    draw_text(ctx, num, x + 40, y + 34, 40, TERRA, 800, "l", a)
-    draw_text(ctx, title_ar, x + 40, y + 92, 64, INK, 800, "l", a)
+    x, y = 96, 70
+    w = max(measure(title_ar, 60, 800)[0], measure(num, 34, 700)[0]) + 80
+    ctx.save(); ctx.rectangle(x, y - 20, (w + 40) * ease_out(k), 200); ctx.clip()
+    rrect(ctx, x, y, w + 20, 150 if title_en else 120, 12); ctx.set_source_rgba(*PANEL, 0.82 * a); ctx.fill()
+    ctx.rectangle(x, y, 8, 150 if title_en else 120); ctx.set_source_rgba(*AMBER, a); ctx.fill()
+    draw_text(ctx, num, x + 36, y + 32, 34, AMBER, 700, "l", a)
+    draw_text(ctx, title_ar, x + 36, y + 82, 60, WHITE, 800, "l", a)
     if title_en:
-        draw_text(ctx, title_en, x + 42, y + 142, 28, shade(INK, 1.9), 500, "l", a)
+        draw_text(ctx, title_en, x + 38, y + 128, 26, MUTED, 500, "l", a)
+    ctx.restore()
 
 
-def subtitle_line(ctx, words, gt, y=H - 92, size=42):
-    """Burned-in review subtitles (drafts only; finals ship an SRT). words: [(w, s, e)]."""
+def subtitle_line(ctx, words, gt, y=H - 80, size=40):
+    """Burned-in review subtitles (drafts only; finals ship an SRT)."""
     if not words:
         return
     s = " ".join(w for w, *_ in words)
     w, h = measure(s, size)
-    rrect(ctx, CX - w / 2 - 28, y - h / 2 - 16, w + 56, h + 32, 20)
-    ctx.set_source_rgba(*INK, 0.72); ctx.fill()
-    draw_text(ctx, s, CX, y, size, CREAM, 700, "c", 1.0)
+    rrect(ctx, CX - w / 2 - 26, y - h / 2 - 14, w + 52, h + 28, 16)
+    ctx.set_source_rgba(0, 0, 0, 0.62); ctx.fill()
+    draw_text(ctx, s, CX, y, size, WHITE, 700, "c", 1.0)
 
 
 # ================================================================== water & seabed (side section)
-def water_section(ctx, x0, x1, y_surf, y_bot, t, amp=6, depth_fade=True, alpha=1.0):
-    """Side-view water body: animated surface line, depth gradient, faint light shafts."""
+def _surf_y(x, y_surf, t, amp):
+    return y_surf + amp * math.sin(x * 0.012 + t * 1.6) + amp * 0.5 * math.sin(x * 0.031 - t * 2.3)
+
+
+def water_section(ctx, x0, x1, y_surf, y_bot, t, amp=6, alpha=1.0, rays=True):
+    """Side-view water: animated surface, blue depth gradient, light rays, foam line."""
+    n = max(16, int((x1 - x0) / 12))
+    xs = [x0 + (x1 - x0) * i / n for i in range(n + 1)]
     ctx.save()
     ctx.new_path(); ctx.move_to(x0, y_bot)
-    n = max(16, int((x1 - x0) / 12))
-    for i in range(n + 1):
-        x = x0 + (x1 - x0) * i / n
-        yy = y_surf + amp * math.sin(x * 0.012 + t * 1.6) + amp * 0.5 * math.sin(x * 0.031 - t * 2.3)
-        ctx.line_to(x, yy)
+    for x in xs:
+        ctx.line_to(x, _surf_y(x, y_surf, t, amp))
     ctx.line_to(x1, y_bot); ctx.close_path()
     g = cairo.LinearGradient(0, y_surf, 0, y_bot)
-    g.add_color_stop_rgba(0, *shade(SEA, 1.12), 0.92 * alpha)
-    g.add_color_stop_rgba(1, *(SEA_D if depth_fade else SEA), 0.96 * alpha)
-    ctx.set_source(g); ctx.fill_preserve()
-    ctx.clip()
-    # light shafts
-    for i in range(5):
-        cx = x0 + (x1 - x0) * ((i * 0.23 + 0.1 + 0.02 * math.sin(t * 0.4 + i)) % 1)
-        ctx.move_to(cx - 30, y_surf); ctx.line_to(cx + 30, y_surf)
-        ctx.line_to(cx + 140, y_bot); ctx.line_to(cx + 20, y_bot); ctx.close_path()
-        ctx.set_source_rgba(*SEA_L, 0.06 * alpha); ctx.fill()
+    g.add_color_stop_rgba(0, *shade(WATER, 1.15), 0.93 * alpha)
+    g.add_color_stop_rgba(0.45, *WATER, 0.95 * alpha)
+    g.add_color_stop_rgba(1, *WATER_D, 0.98 * alpha)
+    ctx.set_source(g); ctx.fill_preserve(); ctx.clip()
+    if rays:
+        for i in range(6):
+            cx = x0 + (x1 - x0) * ((i * 0.19 + 0.07 + 0.02 * math.sin(t * 0.4 + i)) % 1)
+            ctx.move_to(cx - 28, y_surf); ctx.line_to(cx + 28, y_surf)
+            ctx.line_to(cx + 150, y_bot); ctx.line_to(cx + 30, y_bot); ctx.close_path()
+            ctx.set_source_rgba(*WATER_L, 0.07 * alpha); ctx.fill()
     ctx.restore()
-    # surface highlight line
     ctx.new_path()
-    for i in range(n + 1):
-        x = x0 + (x1 - x0) * i / n
-        yy = y_surf + amp * math.sin(x * 0.012 + t * 1.6) + amp * 0.5 * math.sin(x * 0.031 - t * 2.3)
-        (ctx.move_to if i == 0 else ctx.line_to)(x, yy)
-    ctx.set_source_rgba(*SEA_L, 0.9 * alpha); ctx.set_line_width(4); ctx.stroke()
+    for i, x in enumerate(xs):
+        (ctx.move_to if i == 0 else ctx.line_to)(x, _surf_y(x, y_surf, t, amp))
+    ctx.set_source_rgba(*FOAM, 0.85 * alpha); ctx.set_line_width(4); ctx.stroke()
 
 
 def seabed_layers(ctx, x0, x1, layers, seed=4, alpha=1.0):
-    """Side-view strata. layers: [(top_fn_or_y, colour, texture)] from top to bottom, the last one
-    extends to the frame bottom. top may be a number or f(x)->y. texture: 'sand' | 'mud' | 'rock' | None."""
+    """Side-view strata. layers: [(top (number or f(x)), colour, 'sand'|'mud'|'rock'|None)] top->bottom."""
     rnd = random.Random(seed)
     for i, (top, col, tex) in enumerate(layers):
         f = top if callable(top) else (lambda x, v=top: v)
@@ -185,16 +272,15 @@ def seabed_layers(ctx, x0, x1, layers, seed=4, alpha=1.0):
             for _ in range(int((x1 - x0) * 0.12)):
                 x = rnd.uniform(x0, x1); y = rnd.uniform(f(x) + 6, min(g(x), H + 50))
                 ctx.move_to(x, y); ctx.line_to(x + rnd.uniform(14, 40), y + rnd.uniform(-2, 2))
-                ctx.set_source_rgba(*shade(col, 0.82), 0.55 * alpha); ctx.stroke()
+                ctx.set_source_rgba(*shade(col, 0.8), 0.55 * alpha); ctx.stroke()
         elif tex == "rock":
             for _ in range(int((x1 - x0) * 0.04)):
                 x = rnd.uniform(x0, x1); y = rnd.uniform(f(x) + 10, min(g(x), H + 50))
                 r = rnd.uniform(10, 34)
                 pts = [(x + r * math.cos(a) * rnd.uniform(0.7, 1.1), y + r * 0.7 * math.sin(a) * rnd.uniform(0.7, 1.1))
                        for a in np.linspace(0, 2 * math.pi, 7)[:-1]]
-                poly(ctx, pts); ctx.set_source_rgba(*shade(col, rnd.choice((0.85, 1.12))), 0.7 * alpha); ctx.fill()
+                poly(ctx, pts); ctx.set_source_rgba(*shade(col, rnd.choice((0.85, 1.15))), 0.7 * alpha); ctx.fill()
         ctx.restore()
-        # boundary line
         ctx.new_path(); ctx.move_to(xs[0], f(xs[0]))
         for x in xs[1:]:
             ctx.line_to(x, f(x))
@@ -202,7 +288,6 @@ def seabed_layers(ctx, x0, x1, layers, seed=4, alpha=1.0):
 
 
 def wavy(y0, amp=14, freq=0.006, phase=0.0):
-    """Helper for natural-looking layer boundaries: returns f(x)->y."""
     return lambda x: y0 + amp * math.sin(x * freq + phase) + amp * 0.4 * math.sin(x * freq * 2.7 + phase * 1.3)
 
 
@@ -212,26 +297,26 @@ def bubbles(ctx, x, y_bottom, y_top, t, n=8, seed=0, alpha=0.6):
         sp = rnd.uniform(60, 140); ph = rnd.uniform(0, 10); r = rnd.uniform(3, 8)
         yy = y_bottom - ((t * sp + ph * 40) % max(1, (y_bottom - y_top)))
         xx = x + 10 * math.sin(t * 2 + ph) + rnd.uniform(-20, 20)
-        ctx.arc(xx, yy, r, 0, 2 * math.pi); ctx.set_source_rgba(*SEA_L, alpha); ctx.set_line_width(2); ctx.stroke()
+        ctx.arc(xx, yy, r, 0, 2 * math.pi); ctx.set_source_rgba(*FOAM, alpha); ctx.set_line_width(2); ctx.stroke()
 
 
 # ================================================================== vehicles, people, machines (flat side view)
-def car(ctx, x, y, s=1.0, col=TERRA, facing=1):
-    """Flat side-view car, (x, y) = centre of the wheels' ground line."""
+def car(ctx, x, y, s=1.0, col=None, facing=1, glass=(0.55, 0.72, 0.85)):
+    col = col or CAR_COLS[0]
     ctx.save(); ctx.translate(x, y); ctx.scale(s * facing, s)
     ctx.new_path(); rrect(ctx, -60, -34, 120, 22, 8); ctx.set_source_rgb(*col); ctx.fill()
     ctx.new_path(); ctx.move_to(-34, -34); ctx.line_to(-22, -54); ctx.line_to(20, -54); ctx.line_to(38, -34); ctx.close_path()
-    ctx.set_source_rgb(*shade(col, 0.9)); ctx.fill()
+    ctx.set_source_rgb(*shade(col, 0.88)); ctx.fill()
     ctx.new_path(); ctx.move_to(-26, -36); ctx.line_to(-18, -50); ctx.line_to(16, -50); ctx.line_to(30, -36); ctx.close_path()
-    ctx.set_source_rgb(*shade(SKY, 0.9)); ctx.fill()
+    ctx.set_source_rgb(*glass); ctx.fill()
+    ctx.rectangle(52, -30, 8, 6); ctx.set_source_rgb(*SUN); ctx.fill()
     for wx in (-36, 36):
         ctx.arc(wx, -10, 12, 0, 2 * math.pi); ctx.set_source_rgb(*RUBBER); ctx.fill()
         ctx.arc(wx, -10, 5, 0, 2 * math.pi); ctx.set_source_rgb(*STEEL); ctx.fill()
     ctx.restore()
 
 
-def person(ctx, x, y, h=170, col=INK, alpha=1.0):
-    """Simple standing figure for scale; (x, y) = feet."""
+def person(ctx, x, y, h=170, col=WHITE, alpha=1.0):
     s = h / 170
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
     ctx.set_source_rgba(*col, alpha)
@@ -241,54 +326,52 @@ def person(ctx, x, y, h=170, col=INK, alpha=1.0):
     ctx.restore()
 
 
-def ship(ctx, x, y, s=1.0, facing=1, kind="container", hull=BROWN, t=0.0):
-    """Side-view ship sitting on the waterline y (x = midships)."""
+def ship(ctx, x, y, s=1.0, facing=1, kind="container", hull=(0.17, 0.22, 0.30), t=0.0):
+    """Side-view ship on waterline y (x = midships)."""
     ctx.save(); ctx.translate(x, y + 2 * math.sin(t * 1.3)); ctx.scale(s * facing, s)
     L = 520
     ctx.new_path(); ctx.move_to(-L / 2, -60); ctx.line_to(L / 2 + 30, -60); ctx.line_to(L / 2 - 10, 30)
     ctx.line_to(-L / 2 + 20, 30); ctx.close_path(); ctx.set_source_rgb(*hull); ctx.fill()
-    ctx.rectangle(-L / 2 + 10, -2, L - 10, 8); ctx.set_source_rgb(*TERRA); ctx.fill()     # boot stripe
+    ctx.rectangle(-L / 2 + 10, -2, L - 10, 8); ctx.set_source_rgb(*RED); ctx.fill()
     if kind == "container":
-        cols = (TERRA, BRASS, OLIVE, CREAM, SAND_D, OLIVE_D)
+        cols = ((0.80, 0.25, 0.18), (0.20, 0.40, 0.65), (0.93, 0.70, 0.20), (0.30, 0.55, 0.35), (0.85, 0.85, 0.85))
         rnd = random.Random(7)
         for row in range(3):
             for i in range(9):
-                cx = -L / 2 + 40 + i * 44
-                ctx.rectangle(cx, -60 - 30 * (row + 1), 42, 28); ctx.set_source_rgb(*rnd.choice(cols)); ctx.fill()
-        ctx.rectangle(L / 2 - 120, -200, 70, 140); ctx.set_source_rgb(*CREAM); ctx.fill()   # bridge house
+                ctx.rectangle(-L / 2 + 40 + i * 44, -60 - 30 * (row + 1), 42, 28)
+                ctx.set_source_rgb(*rnd.choice(cols)); ctx.fill()
+        ctx.rectangle(L / 2 - 120, -200, 70, 140); ctx.set_source_rgb(*WHITE); ctx.fill()
         for wy in (-190, -160):
-            ctx.rectangle(L / 2 - 112, wy, 54, 10); ctx.set_source_rgb(*INK); ctx.fill()
-    else:  # tug / workboat
-        ctx.rectangle(-40, -110, 120, 50); ctx.set_source_rgb(*CREAM); ctx.fill()
+            ctx.rectangle(L / 2 - 112, wy, 54, 10); ctx.set_source_rgb(*NAVY); ctx.fill()
+    else:
+        ctx.rectangle(-40, -110, 120, 50); ctx.set_source_rgb(*WHITE); ctx.fill()
     ctx.restore()
 
 
 def crane_barge(ctx, x, y, s=1.0, boom=58, hook_drop=260, t=0.0, load=None):
-    """Floating crane barge on waterline y. boom: boom angle (deg). load(ctx, hx, hy) draws the hung object.
-    Returns the hook point (screen)."""
-    ctx.save(); ctx.translate(x, y + 2 * math.sin(t * 1.1)); ctx.scale(s, s)
+    """Floating crane barge on waterline y. Returns the hook point; load(ctx, hx, hy) draws the load."""
+    bob = 2 * math.sin(t * 1.1)
+    ctx.save(); ctx.translate(x, y + bob); ctx.scale(s, s)
     ctx.new_path(); ctx.move_to(-260, -50); ctx.line_to(260, -50); ctx.line_to(240, 26); ctx.line_to(-240, 26); ctx.close_path()
-    ctx.set_source_rgb(*shade(OLIVE_D, 1.05)); ctx.fill()
-    ctx.rectangle(-200, -110, 150, 60); ctx.set_source_rgb(*CREAM); ctx.fill()
-    ctx.rectangle(-60, -150, 80, 100); ctx.set_source_rgb(*BRASS); ctx.fill()      # crane house
+    ctx.set_source_rgb(*STEEL_D); ctx.fill()
+    ctx.rectangle(-200, -110, 150, 60); ctx.set_source_rgb(*WHITE); ctx.fill()
+    ctx.rectangle(-60, -150, 80, 100); ctx.set_source_rgb(*AMBER); ctx.fill()
     a = math.radians(boom)
     bx, by = -20 + 520 * math.cos(a), -150 - 520 * math.sin(a)
-    # lattice boom
-    ctx.set_line_width(10); ctx.set_source_rgb(*BRASS)
-    ctx.move_to(-20, -150); ctx.line_to(bx, by); ctx.stroke()
+    ctx.set_line_width(10); ctx.set_source_rgb(*AMBER); ctx.move_to(-20, -150); ctx.line_to(bx, by); ctx.stroke()
     ctx.set_line_width(3)
     for i in range(12):
         f0, f1 = i / 12, (i + 1) / 12
         p0 = (-20 + (bx + 20) * f0, -150 + (by + 150) * f0); p1 = (-20 + (bx + 20) * f1, -150 + (by + 150) * f1)
         ctx.move_to(p0[0] - 10, p0[1] - 8); ctx.line_to(p1[0] + 10, p1[1] + 8)
     ctx.stroke()
-    ctx.set_source_rgb(*INK); ctx.set_line_width(2.5)
-    ctx.move_to(-60, -150); ctx.line_to(bx, by); ctx.stroke()          # luffing line
+    ctx.set_source_rgb(*RUBBER); ctx.set_line_width(2.5)
+    ctx.move_to(-60, -150); ctx.line_to(bx, by); ctx.stroke()
     hx, hy = bx, by + hook_drop
-    ctx.move_to(bx, by); ctx.line_to(hx, hy); ctx.stroke()             # hoist line
+    ctx.move_to(bx, by); ctx.line_to(hx, hy); ctx.stroke()
     ctx.rectangle(hx - 10, hy - 6, 20, 16); ctx.fill()
     ctx.restore()
-    gx, gy = x + hx * s, y + 2 * math.sin(t * 1.1) + (hy + 10) * s
+    gx, gy = x + hx * s, y + bob + (hy + 10) * s
     if load:
         load(ctx, gx, gy)
     return gx, gy
@@ -296,7 +379,7 @@ def crane_barge(ctx, x, y, s=1.0, boom=58, hook_drop=260, t=0.0, load=None):
 
 # ================================================================== charts & comparisons
 def bar_compare(ctx, bars, x, y_base, bar_w=160, gap=120, max_h=520, k=1.0, vmax=None):
-    """bars: [(value, label_ar, colour)]. Grows with k. Labels sit under each bar."""
+    """bars: [(value, label_ar, colour)]."""
     vmax = vmax or max(b[0] for b in bars)
     n = len(bars)
     x0 = x - (n * bar_w + (n - 1) * gap) / 2
@@ -305,11 +388,10 @@ def bar_compare(ctx, bars, x, y_base, bar_w=160, gap=120, max_h=520, k=1.0, vmax
         h = max_h * v / vmax * kk
         bx = x0 + i * (bar_w + gap)
         rrect(ctx, bx, y_base - h, bar_w, h + 0.01, 10); ctx.set_source_rgb(*col); ctx.fill()
-        draw_text(ctx, lab, bx + bar_w / 2, y_base + 40, 36, INK, 700, "c", ease(k))
+        draw_text(ctx, lab, bx + bar_w / 2, y_base + 40, 36, WHITE, 700, "c", ease(k))
 
 
-def icon_grid(ctx, n, x, y, cols, cell, draw_one, k=1.0, order="row"):
-    """Fill a grid with n icons (scale comparisons: 'that's 200 cars'). draw_one(ctx, cx, cy)."""
+def icon_grid(ctx, n, x, y, cols, cell, draw_one, k=1.0):
     shown = int(n * clamp(k))
     for i in range(shown):
         r, c = divmod(i, cols)
@@ -329,23 +411,16 @@ def geo():
 
 
 class GeoMap:
-    """Equirectangular map of a lon/lat box fitted into a screen rectangle.
-
-    m = GeoMap((lon0, lat0, lon1, lat1), rect=(x, y, w, h))
-    m.draw(ctx, highlight={'SAU': TERRA}); m.pin(ctx, lon, lat); m.line(ctx, [(lon, lat), ...], dashed=True)
-    Zoom/pan by changing the box over time (lerp the four numbers)."""
+    """Equirectangular map of a lon/lat box fitted into a screen rect.
+    m = GeoMap((lon0, lat0, lon1, lat1), rect); m.draw(ctx, highlight={'SAU': LAND_HL}); m.pin(...); m.line(...)
+    Animate zoom by interpolating boxes with lerp_box()."""
 
     def __init__(self, box, rect=(0, 0, W, H)):
         self.lon0, self.lat0, self.lon1, self.lat1 = box
         self.rx, self.ry, self.rw, self.rh = rect
-        latc = math.radians((self.lat0 + self.lat1) / 2)
-        self.kx = math.cos(latc)
-        # fit (keep aspect): degrees -> pixels
-        sx = self.rw / ((self.lon1 - self.lon0) * self.kx)
-        sy = self.rh / (self.lat1 - self.lat0)
-        self.s = min(sx, sy)
-        self.cx_lon = (self.lon0 + self.lon1) / 2
-        self.cy_lat = (self.lat0 + self.lat1) / 2
+        self.kx = math.cos(math.radians((self.lat0 + self.lat1) / 2))
+        self.s = min(self.rw / ((self.lon1 - self.lon0) * self.kx), self.rh / (self.lat1 - self.lat0))
+        self.cx_lon, self.cy_lat = (self.lon0 + self.lon1) / 2, (self.lat0 + self.lat1) / 2
 
     def p(self, lon, lat):
         return (self.rx + self.rw / 2 + (lon - self.cx_lon) * self.kx * self.s,
@@ -353,15 +428,16 @@ class GeoMap:
 
     def _visible(self, ring):
         xs = [q[0] for q in ring]; ys = [q[1] for q in ring]
-        pad = 2
-        return not (max(xs) < self.lon0 - pad or min(xs) > self.lon1 + pad or
-                    max(ys) < self.lat0 - pad or min(ys) > self.lat1 + pad)
+        return not (max(xs) < self.lon0 - 2 or min(xs) > self.lon1 + 2 or max(ys) < self.lat0 - 2 or min(ys) > self.lat1 + 2)
 
-    def draw(self, ctx, land=SAND, sea=SEA, highlight=None, border=True, alpha=1.0):
+    def draw(self, ctx, land=LAND, sea=WATER, highlight=None, border=True, alpha=1.0, names=None):
+        """names: {ISO3: (lon, lat)} draws Arabic country names at those points."""
         highlight = highlight or {}
         ctx.save()
         ctx.rectangle(self.rx, self.ry, self.rw, self.rh); ctx.clip()
-        ctx.rectangle(self.rx, self.ry, self.rw, self.rh); ctx.set_source_rgba(*sea, alpha); ctx.fill()
+        g = cairo.RadialGradient(CX, CY, 200, CX, CY, 1300)
+        g.add_color_stop_rgb(0, *shade(sea, 1.08)); g.add_color_stop_rgb(1, *shade(sea, 0.7))
+        ctx.rectangle(self.rx, self.ry, self.rw, self.rh); ctx.set_source(g); ctx.paint_with_alpha(alpha)
         for code, c in geo().items():
             col = highlight.get(code, land)
             for ring in c["rings"]:
@@ -369,34 +445,34 @@ class GeoMap:
                     continue
                 ctx.new_path()
                 for i, (lo, la) in enumerate(ring):
-                    x, y = self.p(lo, la)
-                    (ctx.move_to if i == 0 else ctx.line_to)(x, y)
+                    (ctx.move_to if i == 0 else ctx.line_to)(*self.p(lo, la))
                 ctx.close_path()
                 ctx.set_source_rgba(*col, alpha); ctx.fill_preserve()
                 if border:
-                    ctx.set_source_rgba(*shade(land, 0.72), 0.8 * alpha); ctx.set_line_width(1.6); ctx.stroke()
+                    ctx.set_source_rgba(*shade(land, 0.7), 0.8 * alpha); ctx.set_line_width(1.6); ctx.stroke()
                 else:
                     ctx.new_path()
         ctx.restore()
+        for code, (lo, la) in (names or {}).items():
+            x, y = self.p(lo, la)
+            draw_text(ctx, geo()[code]["name_ar"], x, y, 40, shade(INK, 1.5), 700, "c", 0.75 * alpha)
 
-    def pin(self, ctx, lon, lat, k=1.0, col=TERRA, r=12):
+    def pin(self, ctx, lon, lat, k=1.0, col=ORANGE, r=12):
         if k <= 0:
             return
         x, y = self.p(lon, lat)
         a = ease_out(k)
-        ctx.arc(x, y, r * 2.2 * a, 0, 2 * math.pi); ctx.set_source_rgba(*col, 0.25 * a); ctx.fill()
+        ctx.arc(x, y, r * 2.4 * a, 0, 2 * math.pi); ctx.set_source_rgba(*col, 0.25 * a); ctx.fill()
         ctx.arc(x, y, r * a, 0, 2 * math.pi); ctx.set_source_rgba(*col, a); ctx.fill()
-        ctx.arc(x, y, r * 0.4 * a, 0, 2 * math.pi); ctx.set_source_rgba(*CREAM, a); ctx.fill()
+        ctx.arc(x, y, r * 0.4 * a, 0, 2 * math.pi); ctx.set_source_rgba(*WHITE, a); ctx.fill()
 
-    def line(self, ctx, pts, k=1.0, col=TERRA, width=8, dashed=False):
-        """Polyline through (lon, lat) points, drawn progressively with k."""
+    def line(self, ctx, pts, k=1.0, col=ORANGE, width=8, dashed=False):
         if k <= 0 or len(pts) < 2:
             return
         xy = [self.p(*q) for q in pts]
         segs = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(xy, xy[1:])]
         total = sum(segs) * clamp(k)
-        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
-        ctx.set_source_rgb(*col); ctx.set_line_width(width)
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.set_source_rgb(*col); ctx.set_line_width(width)
         if dashed:
             ctx.set_dash([width * 2.2, width * 1.6])
         ctx.move_to(*xy[0]); acc = 0
