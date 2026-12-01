@@ -141,18 +141,41 @@ def pier_cutaway(ctx, t, d, s):
         headline(ctx, "؟", 1.0, y=300, size=140)
     elif i == 4:
         chip(ctx, "ما تقدر تصبّ خرسانة في الموية", CX, 90, seg(tl, 0.1, 0.4), WATER_L)
-        pulse_ring(ctx, iso.p(0, 0, 60), seg(tl % 1.4, 0, 1.4), r0=120, grow=200, col=WATER_L, squash=0.5)
+
+        def pour(c, x, y, r):                      # concrete poured into water scatters and drifts away
+            c.rectangle(x - r, y - r, 2 * r, 2 * r); c.set_source_rgb(*shade(WATER, 1.05)); c.fill()
+            c.rectangle(x - r, y - r, 2 * r, r * 0.45); c.set_source_rgb(*SKY_HZ); c.fill()
+            c.rectangle(x - 30, y - r, 60, r * 0.45); c.set_source_rgb(*CONCRETE_D); c.fill()
+            rnd = random.Random(5)
+            for n in range(90):
+                age = (tl * 0.9 + rnd.random()) % 1.0
+                px = x + rnd.uniform(-20, 20) + age * rnd.uniform(40, 260)
+                py = y - r * 0.55 + age * rnd.uniform(60, r * 1.4)
+                c.arc(px, py, 4 + 10 * age, 0, 2 * math.pi); c.set_source_rgba(*CONCRETE, 0.85 * (1 - age)); c.fill()
+            c.rectangle(x - r, y + r * 0.75, 2 * r, r); c.set_source_rgb(*SAND); c.fill()
+        inset(ctx, 1500, 520, 240, pour, seg(tl, 0.1, 0.5))
+        mark(ctx, 1680, 330, False, seg(tl, 1.0, 1.4))
     elif i == 5:
         q = iso.p(-330, 0, -150)
         for j in range(3):
             motion_lines(ctx, (q[0] + 100 * j, q[1] + 40 * j), (1, 0.45), n=3, length=120, col=CYAN, alpha=0.9, width=6)
-        chip(ctx, "تيارات", CX, 90, seg(tl, 0.1, 0.4), CYAN)
+        chip(ctx, "تيارات", 1500, 830, seg(tl, 0.1, 0.4), CYAN)
     elif i == 6:
-        rnd = random.Random(2)
-        for _ in range(40):
-            p = iso.p(45, rnd.uniform(-150, 150), rnd.uniform(-400, 40))
-            ctx.arc(p[0], p[1], 6, 0, 2 * math.pi); ctx.set_source_rgba(*WHITE, 0.9 * ease(seg(tl, 0, 0.6))); ctx.fill()
-        chip(ctx, "ملح", CX, 90, seg(tl, 0.1, 0.4), WHITE)
+        chip(ctx, "ملح يتسلّل للحديد", 1500, 830, seg(tl, 0.1, 0.4), WHITE)
+
+        def salt(c, x, y, r):                      # salt creeps into the concrete; the steel inside rusts
+            c.rectangle(x - r, y - r, 2 * r, 2 * r); c.set_source_rgb(*CONCRETE); c.fill()
+            c.rectangle(x - r, y - r, r * 0.35, 2 * r); c.set_source_rgb(*WATER); c.fill()
+            k = clamp(tl / max(dl, 0.5))
+            rust = mix(STEEL, (0.72, 0.32, 0.12), ease(seg(k, 0.45, 1.0)))
+            c.rectangle(x + r * 0.15, y - r, 34, 2 * r); c.set_source_rgb(*rust); c.fill()
+            rnd = random.Random(9)
+            for n in range(70):
+                depth = clamp(k * 1.3 - rnd.random() * 0.5)
+                px = x - r * 0.65 + depth * r * 0.85 + rnd.uniform(-8, 8)
+                py = y - r + rnd.random() * 2 * r
+                c.rectangle(px - 4, py - 4, 8, 8); c.set_source_rgba(*WHITE, 0.95); c.fill()
+        inset(ctx, 1500, 520, 240, salt, seg(tl, 0.1, 0.5))
     elif i == 7:
         chip(ctx, "سفن", CX, 90, seg(tl, 0.1, 0.4), ORANGE)
 

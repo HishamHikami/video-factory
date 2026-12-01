@@ -42,7 +42,12 @@ def load(folder, timing="auto"):
             sys.path.insert(0, root)
         spec = importlib.util.spec_from_file_location(f"shots_{ep.slug}", path)
         mod = importlib.util.module_from_spec(spec)
+        sys.modules["ep_shots"] = mod                 # chapter files can `from ep_shots import *`
         spec.loader.exec_module(mod)
+        for extra in sorted(f for f in os.listdir(ep.dir) if f.startswith("shots_") and f.endswith(".py")):
+            sp = importlib.util.spec_from_file_location(f"{ep.slug}_{extra[:-3]}", os.path.join(ep.dir, extra))
+            m2 = importlib.util.module_from_spec(sp)
+            sp.loader.exec_module(m2)
     ep.shot_fns = dict(studio.SHOTS)
     ep.sfx_fns = dict(studio.SFX)
     return ep

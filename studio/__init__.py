@@ -63,3 +63,9 @@ def punch(ctx, tl, dur, amount=0.05, c=(CX, CY)):
     """Constant slow push-in across a segment (keeps every frame alive between cuts)."""
     z = 1 + amount * min(1.0, tl / max(dur, 0.01))
     ctx.translate(*c); ctx.scale(z, z); ctx.translate(-c[0], -c[1])
+
+
+def cam_pt(fx, fy, z, x, y):
+    """Where scene point (x, y) lands on screen under cam(ctx, fx, fy, z) — for labels/targets
+    drawn after ctx.restore()."""
+    return CX + (x - fx) * z, CY + (y - fy) * z

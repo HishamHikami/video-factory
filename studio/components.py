@@ -20,7 +20,7 @@ import numpy as np
 
 from engine.iso import clamp, ease, ease_out, ease_back, seg, lerp, shade, mix, rrect, poly, np_to_surface
 from .config import W, H, CX, CY
-from .palette import (NAVY, NAVY2, PANEL, GRID, WHITE, MUTED, INK, AMBER, ORANGE, CYAN, RED,
+from .palette import (NAVY, NAVY2, PANEL, GRID, WHITE, MUTED, INK, AMBER, ORANGE, CYAN, RED, GREEN,
                       WATER, WATER_D, WATER_L, FOAM, SKY_TOP, SKY_HZ, DUSK_TOP, DUSK_MID, DUSK_HZ, SUN,
                       CONCRETE, CONCRETE_D, STEEL, STEEL_D, RUBBER, SAND, MUD, SILT, ROCK, LAND, LAND_HL, CAR_COLS,
                       TIMBER)
@@ -515,3 +515,114 @@ def iso_traffic(ctx, iso, t, x0, x1, lanes, z, n=3, speed=70, alpha=1.0):
     for ly, x, col in sorted(cars, key=lambda c: (c[0] + c[1])):
         edge = min(1.0, (x - x0) / 40, (x1 - x) / 40)              # fade at the deck ends
         iso_car(ctx, iso, x, ly, z, col, alpha=alpha * max(0.0, edge))
+
+
+# ================================================================== annotation helpers
+def dim_line(ctx, p0, p1, text=None, k=1.0, col=None, size=34, offset=0, ticks=True):
+    """Engineering dimension line between two screen points, grows with k; text centred above it."""
+    if k <= 0:
+        return
+    col = col or AMBER
+    (x0, y0), (x1, y1) = p0, p1
+    L = math.hypot(x1 - x0, y1 - y0) or 1
+    nx, ny = -(y1 - y0) / L, (x1 - x0) / L
+    x0, y0, x1, y1 = x0 + nx * offset, y0 + ny * offset, x1 + nx * offset, y1 + ny * offset
+    e = ease_out(k)
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    ax, ay = mx + (x0 - mx) * e, my + (y0 - my) * e
+    bx, by = mx + (x1 - mx) * e, my + (y1 - my) * e
+    ctx.set_source_rgba(*col, ease(k)); ctx.set_line_width(4)
+    ctx.move_to(ax, ay); ctx.line_to(bx, by); ctx.stroke()
+    if ticks:
+        for (px, py) in ((ax, ay), (bx, by)):
+            ctx.move_to(px - nx * 16, py - ny * 16); ctx.line_to(px + nx * 16, py + ny * 16); ctx.stroke()
+    if text:
+        w, h = measure(text, size, 800)
+        tx, ty = mx - nx * (h * 0.9 + 10), my - ny * (h * 0.9 + 10)
+        rrect(ctx, tx - w / 2 - 14, ty - h / 2 - 8, w + 28, h + 16, 10)
+        ctx.set_source_rgba(*PANEL, 0.85 * ease(k)); ctx.fill()
+        draw_text(ctx, text, tx, ty, size, col, 800, "c", ease(k))
+
+
+def gauge(ctx, x, y, r, value, label=None, k=1.0, col=None):
+    """Round pressure gauge; value 0..1 sweeps the needle across 240°."""
+    if k <= 0:
+        return
+    a = ease(k)
+    col = col or AMBER
+    ctx.arc(x, y, r, 0, 2 * math.pi); ctx.set_source_rgba(*WHITE, a); ctx.fill()
+    ctx.arc(x, y, r, 0, 2 * math.pi); ctx.set_source_rgba(*STEEL_D, a); ctx.set_line_width(r * 0.12); ctx.stroke()
+    a0, a1 = math.radians(150), math.radians(390)
+    ctx.set_line_width(r * 0.08)
+    ctx.arc(x, y, r * 0.72, a0, a0 + (a1 - a0) * 0.66); ctx.set_source_rgba(*GREEN, a); ctx.stroke()
+    ctx.arc(x, y, r * 0.72, a0 + (a1 - a0) * 0.66, a1); ctx.set_source_rgba(*RED, a); ctx.stroke()
+    for i in range(9):
+        ang = a0 + (a1 - a0) * i / 8
+        ctx.move_to(x + r * 0.84 * math.cos(ang), y + r * 0.84 * math.sin(ang))
+        ctx.line_to(x + r * 0.94 * math.cos(ang), y + r * 0.94 * math.sin(ang))
+    ctx.set_source_rgba(*INK, a); ctx.set_line_width(3); ctx.stroke()
+    ang = a0 + (a1 - a0) * clamp(value)
+    ctx.move_to(x, y); ctx.line_to(x + r * 0.78 * math.cos(ang), y + r * 0.78 * math.sin(ang))
+    ctx.set_source_rgba(*col, a); ctx.set_line_width(r * 0.08); ctx.stroke()
+    ctx.arc(x, y, r * 0.1, 0, 2 * math.pi); ctx.set_source_rgba(*INK, a); ctx.fill()
+    if label:
+        draw_text(ctx, label, x, y + r + 40, 32, WHITE, 700, "c", a)
+
+
+def clock_dial(ctx, x, y, r, frac, k=1.0, col=None, text=None):
+    """A dial whose filled wedge shows elapsed time (frac 0..1)."""
+    if k <= 0:
+        return
+    a = ease(k)
+    col = col or AMBER
+    ctx.arc(x, y, r, 0, 2 * math.pi); ctx.set_source_rgba(*PANEL, 0.9 * a); ctx.fill()
+    ctx.move_to(x, y); ctx.arc(x, y, r * 0.86, -math.pi / 2, -math.pi / 2 + 2 * math.pi * clamp(frac)); ctx.close_path()
+    ctx.set_source_rgba(*col, 0.85 * a); ctx.fill()
+    ctx.arc(x, y, r, 0, 2 * math.pi); ctx.set_source_rgba(*WHITE, a); ctx.set_line_width(5); ctx.stroke()
+    if text:
+        draw_text(ctx, text, x, y + r + 44, 38, WHITE, 800, "c", a)
+
+
+def mark(ctx, x, y, ok=True, k=1.0, r=46):
+    """Green tick or red cross in a circle."""
+    if k <= 0:
+        return
+    a = ease(k)
+    ctx.arc(x, y, r * ease_back(clamp(k)), 0, 2 * math.pi); ctx.set_source_rgba(*(GREEN if ok else RED), a); ctx.fill()
+    ctx.set_source_rgba(*WHITE, a); ctx.set_line_width(r * 0.2); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    if ok:
+        ctx.move_to(x - r * 0.45, y); ctx.line_to(x - r * 0.1, y + r * 0.35); ctx.line_to(x + r * 0.5, y - r * 0.35)
+    else:
+        ctx.move_to(x - r * 0.38, y - r * 0.38); ctx.line_to(x + r * 0.38, y + r * 0.38)
+        ctx.move_to(x + r * 0.38, y - r * 0.38); ctx.line_to(x - r * 0.38, y + r * 0.38)
+    ctx.stroke(); ctx.set_line_cap(cairo.LINE_CAP_BUTT)
+
+
+def sepia(ctx, a=1.0):
+    """Warm archival tint over everything drawn so far (history scenes)."""
+    if a <= 0:
+        return
+    ctx.save(); ctx.set_operator(cairo.OPERATOR_HSL_COLOR)          # keep luminance, take warm hue
+    ctx.rectangle(0, 0, W, H); ctx.set_source_rgba(0.62, 0.47, 0.30, a); ctx.fill(); ctx.restore()
+    g = cairo.RadialGradient(CX, CY, 400, CX, CY, 1200)
+    g.add_color_stop_rgba(0, 0, 0, 0, 0); g.add_color_stop_rgba(1, 0.12, 0.07, 0.02, 0.45 * a)
+    ctx.rectangle(0, 0, W, H); ctx.set_source(g); ctx.fill()
+
+
+def split_line(ctx, x=CX, k=1.0):
+    if k <= 0:
+        return
+    ctx.rectangle(x - 3, H * (1 - ease_out(k)) / 2, 6, H * ease_out(k)); ctx.set_source_rgba(*WHITE, 0.8); ctx.fill()
+
+
+def inset(ctx, cx, cy, r, draw, k=1.0, ring_col=None):
+    """Circular 'zoom bubble': draw(ctx, cx, cy, r) is clipped to the circle; pops in with k."""
+    if k <= 0:
+        return
+    rr = r * ease_back(clamp(k))
+    ctx.save()
+    ctx.arc(cx + 6, cy + 10, rr, 0, 2 * math.pi); ctx.set_source_rgba(0, 0, 0, 0.3 * ease(k)); ctx.fill()
+    ctx.arc(cx, cy, rr, 0, 2 * math.pi); ctx.clip()
+    draw(ctx, cx, cy, rr)
+    ctx.restore()
+    ctx.arc(cx, cy, rr, 0, 2 * math.pi); ctx.set_source_rgba(*(ring_col or WHITE), ease(k)); ctx.set_line_width(8); ctx.stroke()
