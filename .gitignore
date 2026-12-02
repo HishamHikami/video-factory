@@ -1,0 +1,10 @@
+episodes/*/out/
+__pycache__/
+*.pyc
+*.mp4
+*.tmp.*
+.env
+episodes/.current
+episodes/*/voice/voice.wav
+review/ep*/
+episodes/*/voice/*/voice.wav

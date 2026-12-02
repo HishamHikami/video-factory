@@ -1,0 +1,158 @@
+name: Daily video
+
+on:
+  schedule:
+    - cron: "0 15 * * *"        # 15:00 UTC = 18:00 Riyadh
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Optional topic (slug or English name from topics.yml, or any new object)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: daily-video
+  cancel-in-progress: false
+
+env:
+  ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+  ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+  TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+  VF_FONT_DIR: ${{ github.workspace }}/.fonts
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: System packages (ffmpeg, cairo, raqm)
+        run: |
+          echo "setup" > "$RUNNER_TEMP/stage"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libcairo2-dev pkg-config libraqm0 libfribidi0 libharfbuzz0b
+          pip install -r requirements.txt
+          python -c "from PIL import features; assert features.check('raqm'), 'Pillow has no raqm'; import cairo; print('ok')"
+
+      - name: Cache fonts
+        uses: actions/cache@v4
+        with:
+          path: .fonts
+          key: fonts-alexandria-v1
+
+      - name: Download Alexandria font
+        run: |
+          mkdir -p .fonts
+          [ -s ".fonts/Alexandria[wght].ttf" ] || curl -fsSL -o ".fonts/Alexandria[wght].ttf" \
+            "https://raw.githubusercontent.com/google/fonts/main/ofl/alexandria/Alexandria%5Bwght%5D.ttf"
+
+      - name: 1. Pick topic
+        id: pick
+        run: |
+          echo "pick topic" > "$RUNNER_TEMP/stage"
+          python pipeline/run.py pick --topic "${{ github.event.inputs.topic }}" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"
+
+      - name: 2. Claude writes the script
+        if: hashFiles(format('episodes/{0}/script.json', steps.pick.outputs.slug)) == ''
+        timeout-minutes: 15
+        run: echo "Claude script writing" > "$RUNNER_TEMP/stage"
+      - uses: anthropics/claude-code-action@v1
+        if: hashFiles(format('episodes/{0}/script.json', steps.pick.outputs.slug)) == ''
+        timeout-minutes: 15
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && secrets.ANTHROPIC_API_KEY || '' }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Episode slug: ${{ steps.pick.outputs.slug }}
+            Read episodes/${{ steps.pick.outputs.slug }}/topic.json for the object, then follow
+            pipeline/prompts/script.md exactly ({slug} = ${{ steps.pick.outputs.slug }}, {en}/{ar} from topic.json).
+          claude_args: |
+            --max-turns 30
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(python pipeline/run.py check-script:*)"
+            ${{ vars.CLAUDE_MODEL && format('--model {0}', vars.CLAUDE_MODEL) || '' }}
+
+      - name: Validate script
+        run: |
+          echo "script validation" > "$RUNNER_TEMP/stage"
+          python pipeline/run.py check-script "${{ steps.pick.outputs.slug }}" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"
+
+      - name: 3. Voice (ElevenLabs)
+        run: |
+          echo "ElevenLabs voice" > "$RUNNER_TEMP/stage"
+          python pipeline/run.py voice "${{ steps.pick.outputs.slug }}" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"
+
+      - name: 4+5. Claude builds scenes and reviews its stills
+        if: hashFiles(format('episodes/{0}/scenes.py', steps.pick.outputs.slug)) == ''
+        run: echo "Claude scenes + stills review" > "$RUNNER_TEMP/stage"
+      - uses: anthropics/claude-code-action@v1
+        if: hashFiles(format('episodes/{0}/scenes.py', steps.pick.outputs.slug)) == ''
+        timeout-minutes: 45
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && secrets.ANTHROPIC_API_KEY || '' }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Episode slug: ${{ steps.pick.outputs.slug }}
+            Read episodes/${{ steps.pick.outputs.slug }}/topic.json for the object, then follow
+            pipeline/prompts/scenes.md exactly ({slug} = ${{ steps.pick.outputs.slug }}, {en}/{ar} from topic.json).
+            You must look at your rendered stills and fix problems before finishing.
+          claude_args: |
+            --max-turns 120
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(python pipeline/run.py stills:*),Bash(python pipeline/run.py lint:*)"
+            ${{ vars.CLAUDE_MODEL && format('--model {0}', vars.CLAUDE_MODEL) || '' }}
+
+      - name: 5. Full render + SFX + mux
+        run: |
+          echo "render" > "$RUNNER_TEMP/stage"
+          python pipeline/run.py render "${{ steps.pick.outputs.slug }}" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"
+
+      - name: Upload MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pick.outputs.slug }}-${{ github.run_number }}
+          path: |
+            episodes/${{ steps.pick.outputs.slug }}/out/${{ steps.pick.outputs.slug }}.mp4
+            episodes/${{ steps.pick.outputs.slug }}/out/stills/contact.png
+          retention-days: 7
+
+      - name: 6. Deliver to Telegram
+        run: |
+          echo "Telegram delivery" > "$RUNNER_TEMP/stage"
+          python pipeline/run.py deliver "${{ steps.pick.outputs.slug }}" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"
+
+      - name: 7. Mark done + commit episode
+        run: |
+          echo "commit" > "$RUNNER_TEMP/stage"
+          slug="${{ steps.pick.outputs.slug }}"
+          python pipeline/run.py done "$slug"
+          rm -f episodes/.current
+          git config user.name "video-factory[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "episodes/$slug" topics.yml engine
+          git commit -m "Episode: $slug" || echo "nothing to commit"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+      - name: Notify failure on Telegram
+        if: failure()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          stage=$(cat "$RUNNER_TEMP/stage" 2>/dev/null || echo unknown)
+          tail_log=$(tail -n 12 "$RUNNER_TEMP/log.txt" 2>/dev/null | cut -c1-300)
+          msg=$(printf '❌ Video factory failed at: %s\nTopic: %s\n\n%s\n\n%s' "$stage" "${{ steps.pick.outputs.slug }}" "$tail_log" "$RUN_URL")
+          curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${msg:0:4000}" >/dev/null

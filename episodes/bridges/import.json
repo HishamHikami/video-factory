@@ -1,0 +1,92 @@
+{
+ "script": "docs/episodes/01-bridges/script.md",
+ "voice_id": "DOOUvpp0beuz82QQqZby",
+ "title_ar": "كيف تبني جسر في وسط البحر؟",
+ "chapters": [
+  {
+   "title_en": "Cold open",
+   "shots": [
+    "causeway_drive",
+    "pier_cutaway",
+    "teasers"
+   ]
+  },
+  {
+   "title_en": "The real problem is under the water",
+   "shots": [
+    "seabed_layers",
+    "load_path",
+    "cofferdam",
+    "piles_driven_drilled",
+    "cylinder_scale",
+    "barge_lowering",
+    "piers_profile"
+   ]
+  },
+  {
+   "title_en": "The old way that paralysed men",
+   "shots": [
+    "ny_map",
+    "glass_demo",
+    "caisson_cutaway",
+    "airlock",
+    "depth_pressure",
+    "bubbles_bends",
+    "roebling_window"
+   ]
+  },
+  {
+   "title_en": "Build it on land, sink it at sea",
+   "shots": [
+    "denmark_drydock",
+    "caisson_float",
+    "caisson_sink",
+    "tolerance_target",
+    "svanen_crane",
+    "canakkale_scale",
+    "seabed_pipes",
+    "akashi_bedrock",
+    "divers_rov"
+   ]
+  },
+  {
+   "title_en": "Crossing the gap",
+   "shots": [
+    "gap_widen",
+    "box_girder",
+    "nav_span",
+    "balanced_cantilever",
+    "cable_stayed",
+    "suspension_cable",
+    "anchorage",
+    "cable_spinning",
+    "akashi_quake",
+    "record_spans"
+   ]
+  },
+  {
+   "title_en": "Three enemies: wind, salt and ships",
+   "shots": [
+    "tacoma_twist",
+    "flutter_loop",
+    "wind_tunnel",
+    "chloride_rebar",
+    "rust_spall",
+    "dense_concrete",
+    "ship_drift_map",
+    "risk_bars",
+    "pier_dolphins"
+   ]
+  },
+  {
+   "title_en": "Back to our bridge",
+   "shots": [
+    "causeway_return",
+    "recap",
+    "gulf_map",
+    "redsea_map",
+    "final_rise"
+   ]
+  }
+ ]
+}
