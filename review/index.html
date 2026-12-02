@@ -124,7 +124,7 @@ function renderCuts() {
 
 function showCut(c) {
   const mon = $("monitor");
-  if (!c || !c.video_url || !/^(\/_blob\/|https:\/\/)/.test(c.video_url)) {
+  if (!c || !c.video_url || !/^(\/_blob\/|https:\/\/|[\w-]+\/[\w\/.-]+$)/.test(c.video_url) || c.video_url.includes("..")) {
     mon.innerHTML = '<div class="empty">No draft uploaded yet.</div>'; video = null; $("cutMeta").textContent = "Pause anywhere, write what to fix, and I'll apply it in the next draft."; renderNotes(); return;
   }
   if (!video || video.dataset.src !== c.video_url) {
