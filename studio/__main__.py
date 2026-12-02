@@ -2,9 +2,10 @@
 
   timeline <slug>                      shot table + total length
   stills   <slug> [--shot id,..] [--final] [--fracs 0.15,0.5,0.85]
-  draft    <slug> [--from S --to S]    540p/15fps review render with burned subtitles
-  final    <slug> [--from S --to S]    1080p/30fps master + SRT + chapter list
+  draft    <slug> [--from S --to S]    540p/15fps review render (+ dub audio tracks)
+  final    <slug> [--from S --to S]    1080p/30fps master + dub audio tracks + SRTs + chapter list
   voice    <slug> [--force]            ElevenLabs narration (per chapter, cached)
+  dub      <slug> [--lang en] [--force] translated narration from <lang>.json, fitted to the primary timeline
   meta     <slug>                      SRT + YouTube chapters only
 """
 import argparse
@@ -20,12 +21,13 @@ from studio import render  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["timeline", "stills", "draft", "final", "voice", "meta", "pacing"])
+    ap.add_argument("cmd", choices=["timeline", "stills", "draft", "final", "voice", "dub", "meta", "pacing"])
     ap.add_argument("slug")
     ap.add_argument("--shot"); ap.add_argument("--final", action="store_true"); ap.add_argument("--fracs")
     ap.add_argument("--from", dest="t0", type=float, default=0.0); ap.add_argument("--to", dest="t1", type=float)
     ap.add_argument("--force", action="store_true"); ap.add_argument("--workers", type=int)
     ap.add_argument("--chapters", help="voice: only these chapter indexes, e.g. 0 or 0,1")
+    ap.add_argument("--lang", default="en")
     ap.add_argument("--synthetic", action="store_true", help="ignore voice timings")
     a = ap.parse_args()
     folder = os.path.join(ROOT, "episodes", a.slug)
@@ -44,6 +46,8 @@ def main():
         v = render.render_video(ep, a.cmd, workers=a.workers, t0=a.t0, t1=a.t1)
         au = render.build_audio(ep, a.t0, a.t1)
         out = render.mux(ep, v, au, a.cmd)
+        for lang in render.dub_langs(ep):
+            print(f"-> {render.export_audio(ep, render.build_audio(ep, a.t0, a.t1, lang), a.cmd, lang)}")
         render.export_meta(ep)
         print(f"-> {out}")
     elif a.cmd == "pacing":
@@ -58,6 +62,9 @@ def main():
     elif a.cmd == "voice":
         from studio import voice
         voice.generate(ep, a.force, [int(x) for x in a.chapters.split(",")] if a.chapters else None)
+    elif a.cmd == "dub":
+        from studio import voice
+        voice.generate_dub(ep, a.lang, a.force)
     elif a.cmd == "meta":
         render.export_meta(ep)
     print(f"[{time.time() - t:.1f}s]")

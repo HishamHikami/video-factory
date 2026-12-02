@@ -7,3 +7,4 @@ __pycache__/
 episodes/.current
 episodes/*/voice/voice.wav
 review/ep*/
+episodes/*/voice/*/voice.wav

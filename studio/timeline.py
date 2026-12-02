@@ -199,27 +199,8 @@ class Episode:
         return None
 
     def srt(self, max_chars=42, max_dur=6.0):
-        """SubRip captions for YouTube (Arabic, punctuation-aware line breaks)."""
-        def ts(x):
-            h, r = divmod(x, 3600); m, s = divmod(r, 60)
-            return f"{int(h):02d}:{int(m):02d}:{int(s):02d},{int(round((s - int(s)) * 1000)):03d}"
-        cues, n = [], 0
-        for p in self.paras:
-            cur = []
-            for w in p.words:
-                cur.append(w)
-                text = " ".join(x[0] for x in cur)
-                if w[0].endswith(PUNCT) or len(text) > max_chars or (cur[-1][2] - cur[0][1]) > max_dur:
-                    cues.append(cur); cur = []
-            if cur:
-                cues.append(cur)
-        out = []
-        for i, c in enumerate(cues, 1):
-            end = c[-1][2] + 0.15
-            if i < len(cues):
-                end = min(end, cues[i][0][1] - 0.02)
-            out.append(f"{i}\n{ts(c[0][1])} --> {ts(end)}\n{' '.join(x[0] for x in c)}\n")
-        return "\n".join(out)
+        """SubRip captions for YouTube (primary language, punctuation-aware line breaks)."""
+        return to_srt(cues([p.words for p in self.paras], max_chars, max_dur))
 
     def youtube_chapters(self):
         lines = []
@@ -235,3 +216,35 @@ class Episode:
         for s in self.shots:
             rows.append(f"  {s.start:7.1f}s  {s.d:5.1f}s  ch{s.chapter}  {s.id}")
         return "\n".join(rows)
+
+
+CUE_PUNCT = PUNCT + (",", "?", ";", "—")
+
+
+def cues(word_lists, max_chars=42, max_dur=6.0):
+    """[[(word, start, end), ...] per paragraph] -> [(start, end, text)] subtitle cues, split at punctuation,
+    length or duration; a cue never runs into the next one."""
+    groups = []
+    for ws in word_lists:
+        cur = []
+        for w in ws:
+            cur.append(w)
+            text = " ".join(x[0] for x in cur)
+            if w[0].endswith(CUE_PUNCT) or len(text) > max_chars or (cur[-1][2] - cur[0][1]) > max_dur:
+                groups.append(cur); cur = []
+        if cur:
+            groups.append(cur)
+    out = []
+    for i, c in enumerate(groups):
+        end = c[-1][2] + 0.15
+        if i + 1 < len(groups):
+            end = min(end, groups[i + 1][0][1] - 0.02)
+        out.append((round(c[0][1], 3), round(end, 3), " ".join(x[0] for x in c)))
+    return out
+
+
+def to_srt(cs):
+    def ts(x):
+        h, r = divmod(x, 3600); m, s = divmod(r, 60)
+        return f"{int(h):02d}:{int(m):02d}:{int(s):02d},{int(round((s - int(s)) * 1000)):03d}"
+    return "\n".join(f"{i}\n{ts(a)} --> {ts(b)}\n{t}\n" for i, (a, b, t) in enumerate(cs, 1))

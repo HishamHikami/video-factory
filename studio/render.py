@@ -189,7 +189,7 @@ def render_video(ep, preset="draft", subs=None, workers=None, chunk_s=10.0, t0=0
     global _EP
     _EP = ep
     P = PRESETS[preset]
-    subs = (preset == "draft") if subs is None else subs
+    subs = False if subs is None else subs           # subtitles ship as separate files (SRT / review player)
     fps = P["fps"]
     out = os.path.join(ep.dir, "out", preset); os.makedirs(out, exist_ok=True)
     F0, F1 = int(t0 * fps), int(round((t1 if t1 is not None else ep.total) * fps))
@@ -211,7 +211,7 @@ def render_video(ep, preset="draft", subs=None, workers=None, chunk_s=10.0, t0=0
 
 
 # ------------------------------------------------------------------ audio
-def build_audio(ep, t0=0.0, t1=None):
+def build_audio(ep, t0=0.0, t1=None, lang=None):
     t1 = ep.total if t1 is None else t1
     tr = sfxmod.Track(ep.total)
     for i, s in enumerate(ep.shots):
@@ -221,14 +221,14 @@ def build_audio(ep, t0=0.0, t1=None):
     for cs in ep.chapter_starts[1:]:
         tr.whoosh(cs + 0.1, 0.7, 0.06)
     fx = tr.finish(fade=1.5)
-    vpath = os.path.join(ep.dir, "voice", "voice.wav")
-    if not os.path.exists(vpath) and ep.timing == "voice":
+    vpath = os.path.join(ep.dir, "voice", *([lang] if lang else []), "voice.wav")
+    if not lang and not os.path.exists(vpath) and ep.timing == "voice":
         from . import voice as _voice                 # all chapters cached -> stitch only, no TTS calls
         _voice.generate(ep, only=[])
     voice = sfxmod.decode_audio(vpath) if os.path.exists(vpath) else np.zeros(1)
     m = mix_longform(voice, fx, ep.total)
     a, b = int(t0 * sfxmod.SR), int(t1 * sfxmod.SR)
-    out = os.path.join(ep.dir, "out", "mix.wav")
+    out = os.path.join(ep.dir, "out", f"mix{'_' + lang if lang else ''}.wav")
     sfxmod.write_wav(out, m[a:b])
     return out
 
@@ -284,10 +284,39 @@ def mux(ep, video, audio, preset):
     return final
 
 
+def dub_langs(ep):
+    """Languages with a fitted dub track (voice/<lang>/timings.json)."""
+    vd = os.path.join(ep.dir, "voice")
+    return sorted(d for d in os.listdir(vd) if os.path.exists(os.path.join(vd, d, "timings.json"))) if os.path.isdir(vd) else []
+
+
+def subtitle_cues(ep):
+    """{lang: [(start, end, text)]} for the primary language ('ar') and every dub."""
+    from .timeline import cues
+    out = {"ar": cues([p.words for p in ep.paras])}
+    for lang in dub_langs(ep):
+        tm = json.load(open(os.path.join(ep.dir, "voice", lang, "timings.json"), encoding="utf-8"))["paragraphs"]
+        out[lang] = cues([[(w["w"], w["s"], w["e"]) for w in tm[p.id]["words"]] for p in ep.paras if p.id in tm])
+    return out
+
+
+def export_audio(ep, audio, preset, lang):
+    """A dub track for YouTube's multi-language audio: same length as the video, loudness-matched."""
+    path = os.path.join(ep.dir, "out", f"{ep.slug}_{preset}.{lang}.m4a")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", audio, "-af", _loudnorm_filter(audio), "-ar", "48000",
+                    "-c:a", "aac", "-b:a", "192k", path], check=True)
+    return path
+
+
 def export_meta(ep):
-    """SRT captions + YouTube chapter list next to the renders."""
+    """Per-language SRT captions, subs.json for the review player, and the YouTube chapter list."""
+    from .timeline import to_srt
     out = os.path.join(ep.dir, "out"); os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, f"{ep.slug}.ar.srt"), "w", encoding="utf-8") as f:
-        f.write(ep.srt())
+    cs = subtitle_cues(ep)
+    for lang, c in cs.items():
+        with open(os.path.join(out, f"{ep.slug}.{lang}.srt"), "w", encoding="utf-8") as f:
+            f.write(to_srt(c))
+    with open(os.path.join(out, "subs.json"), "w", encoding="utf-8") as f:
+        json.dump(cs, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(out, "chapters.txt"), "w", encoding="utf-8") as f:
         f.write(ep.youtube_chapters() + "\n")

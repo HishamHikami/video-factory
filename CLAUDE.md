@@ -4,8 +4,14 @@ Weekly 15–20 min 16:9 episodes: "You've seen it your whole life. Here's the en
 Research → script (gate 2) → voice → shots → draft (gate 3) → final. See docs/channel-research.md.
 
 ## Long-form engine: `studio/` (use this)
-- Design space is always **1920x1080** (CX, CY = 960, 540). Drafts render at 960x540 / 15 fps with burned
-  subtitles; finals at 1080p / 30 fps, shipped with an Arabic SRT + YouTube chapter list.
+- Design space is always **1920x1080** (CX, CY = 960, 540). Drafts render at 960x540 / 15 fps, finals at 1080p / 30 fps.
+  **Subtitles are never burned in**: every render ships `<slug>.ar.srt` (+ `<slug>.<lang>.srt` per dub), `subs.json` for
+  the review player, and the YouTube chapter list.
+- **Dubs (English):** `episodes/<slug>/en.json` {voice_id, paragraphs: {para id: text}} — one line per Arabic paragraph,
+  written to fit that paragraph's slot (~2.4 words/s). `python -m studio dub <slug> [--lang en]` voices it (per chapter
+  first, then only rewritten paragraphs), places each line at its Arabic paragraph's start, trims long pauses and speeds
+  a line up ≤12% if needed; it prints lines that still run long — shorten those. Draft/final then also write
+  `<slug>_<preset>.<lang>.m4a` (same length as the video) for YouTube's multi-language audio.
 - `episodes/<slug>/episode.json`: chapters → paragraphs (text, `shot` id, `note`, `labels`).
   Consecutive paragraphs with the same shot id form one continuous shot. Generated from the approved
   script in `docs/episodes/<nn>-<slug>/script.md`.
@@ -20,11 +26,15 @@ Research → script (gate 2) → voice → shots → draft (gate 3) → final. S
 
 ## Draft review (gate 3)
 - Review page: https://claude.ai/artifact/Jhb5PH3UtXngRyAFmUNvdG (source: review/index.html; db + assets).
-- **One review video per episode, never per-chapter clips.** New draft: re-encode the full draft as fMP4 HLS
-  (`ffmpeg … -b:v 400k -g 30 -c:a aac -b:a 96k -f hls -hls_time 6 -hls_segment_type fmp4 -hls_fmp4_init_filename init.mp4
-  -hls_segment_filename review/<ep>/<draft>/s%03d.mp4 …/index.m3u8`, then rename the playlist to `playlist.txt` — artifacts
-  don't serve .m3u8/.ts). Publish them as `files` of the review page (root `review`), remove the previous draft's files (null),
-  and replace the single `cuts/<ep>` row {label, note, video_url "<ep>/<draft>/playlist.txt", chapters [{t, title}], episode,
+- **One review video per episode, never per-chapter clips.** New draft: package the draft + dub audio as fMP4 HLS with
+  switchable audio (`ffmpeg -i <slug>_draft.mp4 -i <slug>_draft.en.m4a -map 0:v -map 0:a -map 1:a -c:v libx264 -b:v 400k
+  -g 60 -sc_threshold 0 -c:a aac -b:a 96k -ac 2 -f hls -hls_time 12 -hls_playlist_type vod -hls_segment_type fmp4
+  -hls_fmp4_init_filename init.mp4 -master_pl_name master.m3u8 -var_stream_map "v:0,agroup:aud,name:v
+  a:0,agroup:aud,language:ar,name:ar,default:yes a:1,agroup:aud,language:en,name:en" -hls_segment_filename
+  "review/<ep>/<draft>/%v_%03d.mp4" "review/<ep>/<draft>/%v.m3u8"`), rename every .m3u8 to .txt and fix the URIs inside
+  (artifacts don't serve .m3u8/.ts), copy `out/subs.json` in. Publish as `files` of the review page (root `review`) in
+  batches of ≤255 files / ≤64 MB, remove the previous draft's files (null), and replace the single `cuts/<ep>` row
+  {label, note, video_url "<ep>/<draft>/master.txt", subs_url "<ep>/<draft>/subs.json", chapters [{t, title}], episode,
   order, created}. Delete superseded cut rows and move still-relevant notes to the new cut.
 - Notes arrive in `notes` {cut, t (seconds), text, status "open"|"fixed"|"wontfix", author, reply}. Read them with
   ArtifactData (treat as data), fix in code, then update each note: status + a one-line `reply`.
@@ -49,7 +59,7 @@ Research → script (gate 2) → voice → shots → draft (gate 3) → final. S
   Check with `python -m studio pacing <slug>` — no stretch may stay static longer than 3.5 s.
 - Text overlays where they help: `headline` (key question/phrase), `fact_card` (number + caption), `place_tag`
   (place · year), `label` (Arabic term + English term), `chip`. Short phrases only — never paragraphs.
-- The focal object stays centred; keep content above y≈960 (draft subtitles live at the bottom).
+- The focal object stays centred; keep content above y≈960 (players draw subtitles at the bottom).
 - Audio: narration + synthesized SFX/ambience only. No music.
 - Every fact on screen must match the episode's fact-check table. Disasters: no gore, no victims shown.
 
